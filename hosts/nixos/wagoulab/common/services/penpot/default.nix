@@ -3,7 +3,7 @@
 let
   inherit (config.virtualisation.quadlet) networks;
   ws = import ../lib/web-service.nix { inherit config host; };
-  flags = "disable-registration enable-prepl-server disable-secure-session-cookies enable-mcp enable-admin-console enable-login-with-oidc enable-oidc-registration";
+  flags = "disable-registration enable-prepl-server disable-secure-session-cookies enable-mcp enable-admin-console enable-login-with-oidc enable-oidc-registration enable-access-tokens";
   publicUri = "https://pantone.${host.domain}";
   penpotEnv = config.sops.templates."penpot.env".path;
   pgUnit = {
@@ -201,6 +201,9 @@ in
         image = "docker.io/penpotapp/mcp:2.18";
         noNewPrivileges = true;
         networks = [ networks.penpot-internal.ref ];
+        environments = {
+          PENPOT_MCP_AUTH_URI = "${publicUri}/api/mcp/oauth";
+        };
       };
       unitConfig = {
         After = [ "network-online.target" ];
