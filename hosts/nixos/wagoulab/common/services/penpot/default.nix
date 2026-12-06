@@ -221,8 +221,9 @@ in
   };
 
   systemd.tmpfiles.rules = [
-    "d /var/lib/penpot 0755 root root -"
-    "d /var/lib/penpot/assets 0755 root root -"
+    # Backend runs as penpot:penpot (UID/GID 1001) and must write uploads/thumbnails here.
+    "d /var/lib/penpot 0755 1001 1001 -"
+    "d /var/lib/penpot/assets 0755 1001 1001 -"
   ]
   ++ pg.tmpfilesRules
   ++ cache.tmpfilesRules;
