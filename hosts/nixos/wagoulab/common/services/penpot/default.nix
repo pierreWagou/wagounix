@@ -201,9 +201,6 @@ in
         image = "docker.io/penpotapp/mcp:2.18";
         noNewPrivileges = true;
         networks = [ networks.penpot-internal.ref ];
-        environments = {
-          PENPOT_MCP_AUTH_URI = "${publicUri}/api/mcp/oauth";
-        };
       };
       unitConfig = {
         After = [ "network-online.target" ];
