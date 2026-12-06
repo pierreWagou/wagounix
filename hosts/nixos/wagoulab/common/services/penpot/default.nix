@@ -22,7 +22,7 @@ let
     user = "penpot";
     passwordEnvFile = penpotEnv;
     dataDir = "/var/lib/penpot/postgres";
-    networks = [ networks.proxy.ref ];
+    networks = [ networks.penpot-internal.ref ];
     initdbArgs = "--data-checksums";
     inherit (pgUnit) unitConfig serviceConfig;
   };
@@ -31,10 +31,7 @@ let
     image = "docker.io/valkey/valkey:8.1";
     dataDir = null;
     persist = false;
-    extraEnv = {
-      VALKEY_EXTRA_FLAGS = "--maxmemory 128mb --maxmemory-policy volatile-lfu";
-    };
-    networks = [ networks.proxy.ref ];
+    networks = [ networks.penpot-internal.ref ];
     inherit (pgUnit) unitConfig serviceConfig;
   };
   frontend = ws.mkWebService {
@@ -49,6 +46,7 @@ let
       PENPOT_ADMIN_CONSOLE_URI = "http://penpot-admin-console:3000";
     };
     volumes = [ "/var/lib/penpot/assets:/opt/data/assets" ];
+    extraNetworks = [ networks.penpot-internal.ref ];
     unitConfig = {
       After = [ "network-online.target" ];
     };
@@ -89,6 +87,8 @@ in
     };
   };
 
+  virtualisation.quadlet.networks.penpot-internal = { };
+
   virtualisation.quadlet.containers = {
     penpot-frontend = {
       inherit (frontend) containerConfig unitConfig serviceConfig;
@@ -98,7 +98,7 @@ in
       containerConfig = {
         image = "docker.io/penpotapp/backend:2.18";
         noNewPrivileges = true;
-        networks = [ networks.proxy.ref ];
+        networks = [ networks.penpot-internal.ref ];
         volumes = [ "/var/lib/penpot/assets:/opt/data/assets" ];
         environments = {
           PENPOT_FLAGS = flags;
@@ -112,14 +112,14 @@ in
           PENPOT_OBJECTS_STORAGE_FS_DIRECTORY = "/opt/data/assets";
           PENPOT_TELEMETRY_ENABLED = "false";
           PENPOT_OIDC_CLIENT_ID = "qM3JaYCvEWcwl2Iub0YPZFlpCWcaml0FXRR8mcyL";
-          PENPOT_OIDC_BASE_URI = "https://auth.wagou.fr";
+          PENPOT_OIDC_BASE_URI = "https://auth.${host.domain}";
           PENPOT_OIDC_SCOPES = "openid profile email";
           PENPOT_OIDC_NAME = "Authentik";
-          PENPOT_SSRF_ALLOWED_HOSTS = "auth.wagou.fr";
-          PENPOT_OIDC_AUTH_URI = "https://auth.wagou.fr/application/o/authorize/";
-          PENPOT_OIDC_TOKEN_URI = "https://auth.wagou.fr/application/o/token/";
-          PENPOT_OIDC_USER_URI = "https://auth.wagou.fr/application/o/userinfo/";
-          PENPOT_OIDC_JWKS_URI = "https://auth.wagou.fr/application/o/penpot/jwks/";
+          PENPOT_SSRF_ALLOWED_HOSTS = "auth.${host.domain}";
+          PENPOT_OIDC_AUTH_URI = "https://auth.${host.domain}/application/o/authorize/";
+          PENPOT_OIDC_TOKEN_URI = "https://auth.${host.domain}/application/o/token/";
+          PENPOT_OIDC_USER_URI = "https://auth.${host.domain}/application/o/userinfo/";
+          PENPOT_OIDC_JWKS_URI = "https://auth.${host.domain}/application/o/penpot/jwks/";
         };
         environmentFiles = [ penpotEnv ];
       };
@@ -144,7 +144,7 @@ in
       containerConfig = {
         image = "docker.io/penpotapp/exporter:2.18";
         noNewPrivileges = true;
-        networks = [ networks.proxy.ref ];
+        networks = [ networks.penpot-internal.ref ];
         environments = {
           PENPOT_FLAGS = flags;
           PENPOT_PUBLIC_URI = publicUri;
@@ -174,7 +174,7 @@ in
       containerConfig = {
         image = "docker.io/penpotapp/admin-console:2.18";
         noNewPrivileges = true;
-        networks = [ networks.proxy.ref ];
+        networks = [ networks.penpot-internal.ref ];
         environments = {
           PENPOT_PUBLIC_URI = publicUri;
           PENPOT_DATABASE_URI = "postgresql://penpot-postgres/penpot";
@@ -200,7 +200,7 @@ in
       containerConfig = {
         image = "docker.io/penpotapp/mcp:2.18";
         noNewPrivileges = true;
-        networks = [ networks.proxy.ref ];
+        networks = [ networks.penpot-internal.ref ];
       };
       unitConfig = {
         After = [ "network-online.target" ];

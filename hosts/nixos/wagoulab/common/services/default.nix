@@ -23,6 +23,7 @@ _: {
     ./authentik
     ./seafile
     ./firecrawl
+    ./penpot
     ./onlyoffice
     ./branding.nix
     ./dokploy

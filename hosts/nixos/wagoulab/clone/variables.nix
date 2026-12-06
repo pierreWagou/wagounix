@@ -49,6 +49,7 @@ rec {
     "ai"
     "docs"
     "crawl"
+    "pantone"
   ];
 
   appTunnelSubdomains = [

@@ -136,6 +136,14 @@ let
           };
         }
         {
+          "Penpot" = {
+            icon = "penpot.svg";
+            href = "https://pantone.${host.domain}";
+            description = "Design & prototyping";
+            siteMonitor = "http://penpot-frontend:8080";
+          };
+        }
+        {
           "Stalwart Mail" = {
             icon = "sh-stalwart.svg";
             href = "https://mailbox.${host.domain}";

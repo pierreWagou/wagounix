@@ -50,6 +50,7 @@ rec {
     "ai"
     "docs"
     "crawl"
+    "pantone"
   ];
 
   # As above, additionally forwarded to Dokploy.
