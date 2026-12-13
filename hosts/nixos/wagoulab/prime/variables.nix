@@ -57,6 +57,8 @@ rec {
   appTunnelSubdomains = [
     "creneau-preview"
     "creneau"
+    "chat"
+    "meet"
   ];
 
   # AdGuard rewrite only + router port forwarding; no Traefik/tunnel.

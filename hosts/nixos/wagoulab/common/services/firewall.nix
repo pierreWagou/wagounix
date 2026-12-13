@@ -20,12 +20,14 @@
       4190
       389
       636
+      4443 # Jitsi Videobridge TCP harvest fallback (Dokploy)
     ];
     allowedUDPPorts = [
       53
       5353
       8102
       7777
+      10000 # Jitsi Videobridge media (Dokploy)
     ];
 
     interfaces = {

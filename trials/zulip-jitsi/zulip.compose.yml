@@ -1,0 +1,108 @@
+# Zulip trial — Dokploy Compose
+# Adapted from upstream zulip/docker-zulip compose.yaml (image 13.5-0),
+# adjusted for Dokploy: no published 80/443/25, secrets via env vars,
+# no build step. Paste into a Dokploy "Compose" app named "chat".
+# Set every ${...} variable in the Dokploy UI (Environment tab).
+# Then assign domain chat.wagou.fr -> service "zulip", port 80.
+
+services:
+  database:
+    image: "zulip/zulip-postgresql:14"
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "zulip"
+      POSTGRES_USER: "zulip"
+      POSTGRES_PASSWORD: ${ZULIP_POSTGRES_PASSWORD}
+    volumes:
+      - "zulip-postgres:/var/lib/postgresql/data:rw"
+
+  memcached:
+    image: "memcached:alpine"
+    restart: unless-stopped
+    command:
+      - "sh"
+      - "-euc"
+      - |
+        echo 'mech_list: plain' > "$$SASL_CONF_PATH"
+        echo "zulip@$$HOSTNAME:$$MEMCACHED_PASSWORD" > "$$MEMCACHED_SASL_PWDB"
+        echo "zulip@localhost:$$MEMCACHED_PASSWORD" >> "$$MEMCACHED_SASL_PWDB"
+        exec memcached -S
+    environment:
+      SASL_CONF_PATH: "/home/memcache/memcached.conf"
+      MEMCACHED_SASL_PWDB: "/home/memcache/memcached-sasl-db"
+      MEMCACHED_PASSWORD: ${ZULIP_MEMCACHED_PASSWORD}
+
+  rabbitmq:
+    image: "rabbitmq:4.2"
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: "zulip"
+      RABBITMQ_DEFAULT_PASS: ${ZULIP_RABBITMQ_PASSWORD}
+    volumes:
+      - "zulip-rabbitmq:/var/lib/rabbitmq:rw"
+
+  redis:
+    image: "redis:alpine"
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${ZULIP_REDIS_PASSWORD}"]
+    volumes:
+      - "zulip-redis:/data:rw"
+
+  zulip:
+    image: "ghcr.io/zulip/zulip-server:13.5-0"
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      TZ: "Europe/Paris"
+      # --- always required ---
+      SETTING_EXTERNAL_HOST: "chat.wagou.fr"
+      SETTING_ZULIP_ADMINISTRATOR: ${ZULIP_ADMIN_EMAIL}
+      # --- service passwords (must match the sibling services above) ---
+      SECRETS_postgres_password: ${ZULIP_POSTGRES_PASSWORD}
+      SECRETS_memcached_password: ${ZULIP_MEMCACHED_PASSWORD}
+      SECRETS_rabbitmq_password: ${ZULIP_RABBITMQ_PASSWORD}
+      SECRETS_redis_password: ${ZULIP_REDIS_PASSWORD}
+      SECRETS_secret_key: ${ZULIP_SECRET_KEY}
+      # --- internal hostnames ---
+      SETTING_REMOTE_POSTGRES_HOST: "database"
+      SETTING_MEMCACHED_LOCATION: "memcached:11211"
+      SETTING_RABBITMQ_HOST: "rabbitmq"
+      SETTING_REDIS_HOST: "redis"
+      # --- outgoing email (invites, notifications) ---
+      SETTING_EMAIL_HOST: ${ZULIP_SMTP_HOST}
+      SETTING_EMAIL_PORT: ${ZULIP_SMTP_PORT:-587}
+      SETTING_EMAIL_HOST_USER: ${ZULIP_SMTP_USER}
+      SETTING_EMAIL_HOST_PASSWORD: ${ZULIP_SMTP_PASSWORD}
+      SETTING_EMAIL_USE_TLS: "True"
+      SETTING_NOREPLY_EMAIL_ADDRESS: ${ZULIP_NOREPLY_EMAIL:-noreply@wagou.fr}
+      # --- auth: keep email login + add Authentik OIDC ---
+      ZULIP_AUTH_BACKENDS: "EmailAuthBackend,GenericOpenIdConnectBackend"
+      # Python appended to settings.py. Fill client_id/secret from Authentik.
+      ZULIP_CUSTOM_SETTINGS: |
+        SOCIAL_AUTH_OIDC_ENABLED_IDPS = {
+            "authentik": {
+                "oidc_url": "https://auth.wagou.fr/application/o/zulip/",
+                "display_name": "SSO",
+                "client_id": "${ZULIP_OIDC_CLIENT_ID}",
+                "secret": "${ZULIP_OIDC_CLIENT_SECRET}",
+                "auto_signup": True,
+            }
+        }
+    volumes:
+      - "zulip-data:/data:rw"
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1048576
+    depends_on:
+      - database
+      - memcached
+      - rabbitmq
+      - redis
+
+volumes:
+  zulip-data:
+  zulip-postgres:
+  zulip-rabbitmq:
+  zulip-redis:

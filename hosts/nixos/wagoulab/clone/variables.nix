@@ -55,6 +55,8 @@ rec {
   appTunnelSubdomains = [
     "creneau-preview"
     "creneau"
+    "chat"
+    "meet"
   ];
 
   dnsOnlySubdomains = [

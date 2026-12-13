@@ -15,6 +15,7 @@
     gcc
     gh
     git
+    git-spice
     gnupg
     go
     gws
