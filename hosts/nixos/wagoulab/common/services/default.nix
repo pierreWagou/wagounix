@@ -30,5 +30,7 @@ _: {
     ./stalwart
     ./satisfactory.nix
     ./omnigent
+    ./zulip
+    ./jitsi
   ];
 }

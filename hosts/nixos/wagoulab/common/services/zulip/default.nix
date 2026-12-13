@@ -1,0 +1,185 @@
+{ config, host, ... }:
+
+let
+  inherit (config.virtualisation.quadlet) networks;
+  ws = import ../lib/web-service.nix { inherit config host; };
+  zulipVersion = "13.5-0";
+
+  svc = ws.mkWebService {
+    name = "zulip";
+    subdomain = "channel";
+    image = "ghcr.io/zulip/zulip-server:${zulipVersion}";
+    port = 80;
+    env = {
+      TZ = "Europe/Paris";
+      SETTING_EXTERNAL_HOST = "channel.${host.domain}";
+      SETTING_ZULIP_ADMINISTRATOR = host.adminEmail;
+      SETTING_REMOTE_POSTGRES_HOST = "zulip-postgres";
+      SETTING_MEMCACHED_LOCATION = "zulip-memcached:11211";
+      SETTING_RABBITMQ_HOST = "zulip-rabbitmq";
+      SETTING_REDIS_HOST = "zulip-redis";
+      # Outbound mail (invites, notifications). Fill SMTP creds via sops.
+      SETTING_EMAIL_HOST = "smtp.eu.mailgun.org";
+      SETTING_EMAIL_PORT = "587";
+      SETTING_EMAIL_HOST_USER = "postmaster@${host.domain}";
+      SETTING_EMAIL_USE_TLS = "True";
+      SETTING_NOREPLY_EMAIL_ADDRESS = "noreply@${host.domain}";
+      ZULIP_AUTH_BACKENDS = "EmailAuthBackend,GenericOpenIdConnectBackend";
+      ZULIP_CUSTOM_SETTINGS = ''
+        SOCIAL_AUTH_OIDC_ENABLED_IDPS = {
+            "authentik": {
+                "oidc_url": "https://auth.${host.domain}/application/o/zulip/",
+                "display_name": "SSO",
+                "client_id": "zulip",
+                "secret": "${config.sops.placeholder.zulip-oidc-client-secret}",
+                "auto_signup": True,
+            }
+        }
+      '';
+    };
+    environmentFiles = [ config.sops.templates."zulip.env".path ];
+    volumes = [ "/var/lib/zulip:/data" ];
+    extraNetworks = [ networks.zulip-internal.ref ];
+    dataDirs = [ "/var/lib/zulip" ];
+  };
+
+  pg = ws.mkPostgres {
+    name = "zulip-postgres";
+    image = "docker.io/zulip/zulip-postgresql:14";
+    db = "zulip";
+    user = "zulip";
+    passwordEnvFile = config.sops.templates."zulip-postgres.env".path;
+    networks = [ networks.zulip-internal.ref ];
+    dataDir = "/var/lib/zulip-postgres";
+  };
+in
+{
+  sops = {
+    secrets = {
+      zulip-postgres-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
+
+      zulip-memcached-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
+
+      zulip-rabbitmq-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
+
+      zulip-redis-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
+
+      zulip-secret-key = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
+
+      zulip-smtp-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
+
+      zulip-oidc-client-secret = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
+    };
+
+    templates = {
+      "zulip.env" = {
+        content = ''
+          SECRETS_postgres_password=${config.sops.placeholder.zulip-postgres-password}
+          SECRETS_memcached_password=${config.sops.placeholder.zulip-memcached-password}
+          SECRETS_rabbitmq_password=${config.sops.placeholder.zulip-rabbitmq-password}
+          SECRETS_redis_password=${config.sops.placeholder.zulip-redis-password}
+          SECRETS_secret_key=${config.sops.placeholder.zulip-secret-key}
+          SECRETS_email_password=${config.sops.placeholder.zulip-smtp-password}
+        '';
+      };
+
+      "zulip-postgres.env" = {
+        content = "POSTGRES_PASSWORD=${config.sops.placeholder.zulip-postgres-password}\n";
+      };
+
+      "zulip-memcached.env" = {
+        content = "MEMCACHED_PASSWORD=${config.sops.placeholder.zulip-memcached-password}\n";
+      };
+
+      "zulip-rabbitmq.env" = {
+        content = "RABBITMQ_DEFAULT_PASS=${config.sops.placeholder.zulip-rabbitmq-password}\n";
+      };
+
+      "zulip-redis.env" = {
+        content = "REDIS_PASSWORD=${config.sops.placeholder.zulip-redis-password}\n";
+      };
+    };
+  };
+
+  virtualisation.quadlet = {
+    networks.zulip-internal = { };
+
+    containers = {
+      zulip.containerConfig = svc.containerConfig;
+
+      zulip-postgres.containerConfig = pg.containerConfig;
+
+      zulip-memcached.containerConfig = {
+        image = "docker.io/library/memcached:alpine";
+        noNewPrivileges = true;
+        networks = [ networks.zulip-internal.ref ];
+        environmentFiles = [ config.sops.templates."zulip-memcached.env".path ];
+        environments = {
+          SASL_CONF_PATH = "/home/memcache/memcached.conf";
+          MEMCACHED_SASL_PWDB = "/home/memcache/memcached-sasl-db";
+        };
+        exec = [
+          "sh"
+          "-euc"
+          ''
+            echo 'mech_list: plain' > "$SASL_CONF_PATH"
+            echo "zulip@$HOSTNAME:$MEMCACHED_PASSWORD" > "$MEMCACHED_SASL_PWDB"
+            echo "zulip@localhost:$MEMCACHED_PASSWORD" >> "$MEMCACHED_SASL_PWDB"
+            exec memcached -S
+          ''
+        ];
+      };
+
+      zulip-rabbitmq.containerConfig = {
+        image = "docker.io/library/rabbitmq:4.2";
+        noNewPrivileges = true;
+        networks = [ networks.zulip-internal.ref ];
+        volumes = [ "/var/lib/zulip-rabbitmq:/var/lib/rabbitmq" ];
+        environmentFiles = [ config.sops.templates."zulip-rabbitmq.env".path ];
+        environments.RABBITMQ_DEFAULT_USER = "zulip";
+      };
+
+      zulip-redis.containerConfig = {
+        image = "docker.io/library/redis:alpine";
+        noNewPrivileges = true;
+        networks = [ networks.zulip-internal.ref ];
+        volumes = [ "/var/lib/zulip-redis:/data" ];
+        environmentFiles = [ config.sops.templates."zulip-redis.env".path ];
+        exec = [
+          "sh"
+          "-euc"
+          ''exec /usr/local/bin/docker-entrypoint.sh redis-server --requirepass "$REDIS_PASSWORD"''
+        ];
+      };
+    };
+  };
+
+  systemd.tmpfiles.rules =
+    svc.tmpfilesRules
+    ++ pg.tmpfilesRules
+    ++ [
+      "d /var/lib/zulip-rabbitmq 0755 root root -"
+      "d /var/lib/zulip-redis 0755 root root -"
+    ];
+}

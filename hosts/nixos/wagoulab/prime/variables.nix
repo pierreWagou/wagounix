@@ -51,14 +51,14 @@ rec {
     "docs"
     "crawl"
     "pantone"
+    "channel"
+    "nightcall"
   ];
 
   # As above, additionally forwarded to Dokploy.
   appTunnelSubdomains = [
     "creneau-preview"
     "creneau"
-    "channel"
-    "nightcall"
   ];
 
   # AdGuard rewrite only + router port forwarding; no Traefik/tunnel.

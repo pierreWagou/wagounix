@@ -50,13 +50,13 @@ rec {
     "docs"
     "crawl"
     "pantone"
+    "channel"
+    "nightcall"
   ];
 
   appTunnelSubdomains = [
     "creneau-preview"
     "creneau"
-    "channel"
-    "nightcall"
   ];
 
   dnsOnlySubdomains = [
