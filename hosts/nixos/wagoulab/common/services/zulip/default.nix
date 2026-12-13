@@ -24,6 +24,8 @@ let
       SETTING_EMAIL_HOST_USER = "postmaster@${host.domain}";
       SETTING_EMAIL_USE_TLS = "True";
       SETTING_NOREPLY_EMAIL_ADDRESS = "noreply@${host.domain}";
+      # TEMPORARY: allow creating the first organization, then remove + rebuild.
+      SETTING_OPEN_REALM_CREATION = "True";
       ZULIP_AUTH_BACKENDS = "EmailAuthBackend,GenericOpenIdConnectBackend";
       # NOTE: ZULIP_CUSTOM_SETTINGS (carries the OIDC client secret) ships via
       # the zulip-oidc.env template below — sops placeholders are only
