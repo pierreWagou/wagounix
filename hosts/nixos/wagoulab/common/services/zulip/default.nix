@@ -25,6 +25,9 @@ let
       SETTING_EMAIL_USE_TLS = "True";
       SETTING_NOREPLY_EMAIL_ADDRESS = "noreply@${host.domain}";
       ZULIP_AUTH_BACKENDS = "EmailAuthBackend,GenericOpenIdConnectBackend";
+      # Main Traefik container on the proxy network (last hop before Zulip).
+      # If Zulip's config error names a different IP, update this value.
+      LOADBALANCER_IPS = "10.89.0.203";
       ZULIP_CUSTOM_SETTINGS = ''
         SOCIAL_AUTH_OIDC_ENABLED_IDPS = {
             "authentik": {
