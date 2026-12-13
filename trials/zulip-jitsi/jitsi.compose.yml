@@ -1,10 +1,10 @@
 # Jitsi Meet trial — Dokploy Compose
 # Mirrors upstream jitsi/docker-jitsi-meet (stable-11509-2), trimmed for trial:
 # web + prosody + jicofo + videobridge. No Jibri (recording), no Jigasi (SIP).
-# Paste into a Dokploy "Compose" app named "meet".
+# Paste into a Dokploy "Compose" app named "nightcall".
 # Set every ${...} variable in the Dokploy UI (generate passwords with
 # `openssl rand -hex 16`). See jitsi.env.example for the full list.
-# Then assign domain meet.wagou.fr -> service "web", port 80.
+# Then assign domain nightcall.wagou.fr -> service "web", port 80.
 # Published ports (host): UDP 10000 (media) + TCP 4443 (TCP fallback).
 
 services:
@@ -16,7 +16,7 @@ services:
     volumes:
       - "jitsi-web-config:/config:rw"
     environment:
-      PUBLIC_URL: "https://meet.wagou.fr"
+      PUBLIC_URL: "https://nightcall.wagou.fr"
       XMPP_DOMAIN: "meet.jitsi"
       XMPP_AUTH_DOMAIN: "auth.meet.jitsi"
       XMPP_GUEST_DOMAIN: "guest.meet.jitsi"

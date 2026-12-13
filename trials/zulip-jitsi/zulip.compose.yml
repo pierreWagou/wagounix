@@ -1,9 +1,9 @@
 # Zulip trial — Dokploy Compose
 # Adapted from upstream zulip/docker-zulip compose.yaml (image 13.5-0),
 # adjusted for Dokploy: no published 80/443/25, secrets via env vars,
-# no build step. Paste into a Dokploy "Compose" app named "chat".
+# no build step. Paste into a Dokploy "Compose" app named "channel".
 # Set every ${...} variable in the Dokploy UI (Environment tab).
-# Then assign domain chat.wagou.fr -> service "zulip", port 80.
+# Then assign domain channel.wagou.fr -> service "zulip", port 80.
 
 services:
   database:
@@ -56,7 +56,7 @@ services:
     environment:
       TZ: "Europe/Paris"
       # --- always required ---
-      SETTING_EXTERNAL_HOST: "chat.wagou.fr"
+      SETTING_EXTERNAL_HOST: "channel.wagou.fr"
       SETTING_ZULIP_ADMINISTRATOR: ${ZULIP_ADMIN_EMAIL}
       # --- service passwords (must match the sibling services above) ---
       SECRETS_postgres_password: ${ZULIP_POSTGRES_PASSWORD}
