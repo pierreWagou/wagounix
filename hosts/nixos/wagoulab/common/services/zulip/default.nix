@@ -25,22 +25,28 @@ let
       SETTING_EMAIL_USE_TLS = "True";
       SETTING_NOREPLY_EMAIL_ADDRESS = "noreply@${host.domain}";
       ZULIP_AUTH_BACKENDS = "EmailAuthBackend,GenericOpenIdConnectBackend";
+      # NOTE: ZULIP_CUSTOM_SETTINGS (carries the OIDC client secret) ships via
+      # the zulip-oidc.env template below — sops placeholders are only
+      # substituted in rendered template files, never in unit Environment.
+      # The box has direct egress (no proxy); neutralize any inherited
+      # proxy vars so outbound HTTPS (e.g. OIDC discovery) goes direct,
+      # and keep internal traffic off proxies regardless.
+      HTTP_PROXY = "";
+      HTTPS_PROXY = "";
+      ALL_PROXY = "";
+      http_proxy = "";
+      https_proxy = "";
+      all_proxy = "";
+      NO_PROXY = "localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16,.wagou.fr";
+      no_proxy = "localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16,.wagou.fr";
       # Main Traefik container on the proxy network (last hop before Zulip).
       # If Zulip's config error names a different IP, update this value.
       LOADBALANCER_IPS = "10.89.0.203";
-      ZULIP_CUSTOM_SETTINGS = ''
-        SOCIAL_AUTH_OIDC_ENABLED_IDPS = {
-            "authentik": {
-                "oidc_url": "https://auth.${host.domain}/application/o/zulip/",
-                "display_name": "SSO",
-                "client_id": "zulip",
-                "secret": "${config.sops.placeholder.zulip-oidc-client-secret}",
-                "auto_signup": True,
-            }
-        }
-      '';
     };
-    environmentFiles = [ config.sops.templates."zulip.env".path ];
+    environmentFiles = [
+      config.sops.templates."zulip.env".path
+      config.sops.templates."zulip-oidc.env".path
+    ];
     volumes = [ "/var/lib/zulip:/data" ];
     extraNetworks = [ networks.zulip-internal.ref ];
     dataDirs = [ "/var/lib/zulip" ];
@@ -121,6 +127,11 @@ in
 
       "zulip-redis.env" = {
         content = "REDIS_PASSWORD=${config.sops.placeholder.zulip-redis-password}\n";
+      };
+
+      # Single-line Python: systemd EnvironmentFile values cannot span lines.
+      "zulip-oidc.env" = {
+        content = ''ZULIP_CUSTOM_SETTINGS=SOCIAL_AUTH_OIDC_ENABLED_IDPS = {"authentik": {"oidc_url": "https://auth.${host.domain}/application/o/zulip/", "display_name": "SSO", "client_id": "zulip", "secret": "${config.sops.placeholder.zulip-oidc-client-secret}", "auto_signup": True}}'';
       };
     };
   };
