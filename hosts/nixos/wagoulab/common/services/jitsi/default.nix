@@ -68,8 +68,8 @@ in
       jitsi-web.containerConfig = web.containerConfig // {
         readOnly = true;
         tmpfses = [
-          "/run:size=16M,uid=1000,gid=1000,mode=1750,exec"
-          "/tmp:size=16M,uid=1000,gid=1000,mode=1777,noexec"
+          "/run:size=16M,mode=1777,exec"
+          "/tmp:size=16M,mode=1777,noexec"
         ];
         volumes = web.containerConfig.volumes ++ [ "/var/lib/jitsi-storage-web:/storage" ];
       };
@@ -79,8 +79,8 @@ in
         noNewPrivileges = true;
         readOnly = true;
         tmpfses = [
-          "/run:size=16M,uid=1000,gid=1000,mode=1750,exec"
-          "/tmp:size=16M,uid=1000,gid=1000,mode=1777,noexec"
+          "/run:size=16M,mode=1777,exec"
+          "/tmp:size=16M,mode=1777,noexec"
         ];
         networks = [ networks.jitsi-internal.ref ];
         volumes = [
@@ -107,8 +107,8 @@ in
         noNewPrivileges = true;
         readOnly = true;
         tmpfses = [
-          "/run:size=32M,uid=1000,gid=1000,mode=1750,exec"
-          "/tmp:size=16M,uid=1000,gid=1000,mode=1777,noexec"
+          "/run:size=32M,mode=1777,exec"
+          "/tmp:size=16M,mode=1777,noexec"
         ];
         networks = [ networks.jitsi-internal.ref ];
         volumes = [ "/var/lib/jitsi-jicofo-config:/config" ];
@@ -129,8 +129,8 @@ in
         noNewPrivileges = true;
         readOnly = true;
         tmpfses = [
-          "/run:size=32M,uid=1000,gid=1000,mode=1750,exec"
-          "/tmp:size=16M,uid=1000,gid=1000,mode=1777,noexec"
+          "/run:size=32M,mode=1777,exec"
+          "/tmp:size=16M,mode=1777,noexec"
         ];
         networks = [ networks.jitsi-internal.ref ];
         volumes = [ "/var/lib/jitsi-jvb-config:/config" ];
