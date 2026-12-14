@@ -141,8 +141,9 @@ in
           XMPP_AUTH_DOMAIN = "auth.meet.jitsi";
           XMPP_INTERNAL_MUC_DOMAIN = "internal-muc.meet.jitsi";
           JVB_AUTH_USER = "jvb";
-          # JVB auto-detects its public IP via STUN. Pin DOCKER_HOST_ADDRESS
-          # to the router's public IP here if media fails behind NAT.
+          # Media bypasses the HTTP tunnel; advertise the router-forwarded
+          # public UDP endpoint directly to clients.
+          JVB_ADVERTISE_IPS = host.jitsiAdvertiseEndpoint;
           JVB_STUN_SERVERS = "stun.l.google.com:19302,stun1.l.google.com:19302";
           JVB_TCP_HARVESTER_PORT = "4443";
           JVB_TCP_MAPPED_PORT = "4443";

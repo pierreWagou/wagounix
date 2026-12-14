@@ -24,6 +24,7 @@ rec {
     "172.16.0.0/12"
   ];
   traefikProxyIP = "10.89.0.250";
+  jitsiAdvertiseEndpoint = "90.0.147.27#10000";
 
   ports = {
     ttyd = 7681;
