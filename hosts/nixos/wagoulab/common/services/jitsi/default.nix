@@ -18,7 +18,7 @@ let
   web = ws.mkWebService {
     name = "jitsi-web";
     subdomain = "nightcall";
-    image = "jitsi/web:${jitsiVersion}";
+    image = "docker.io/jitsi/web:${jitsiVersion}";
     port = 80;
     env = xmppEnv // {
       PUBLIC_URL = "https://nightcall.${host.domain}";
@@ -67,7 +67,7 @@ in
       jitsi-web.containerConfig = web.containerConfig;
 
       jitsi-prosody.containerConfig = {
-        image = "jitsi/prosody:${jitsiVersion}";
+        image = "docker.io/jitsi/prosody:${jitsiVersion}";
         noNewPrivileges = true;
         networks = [ networks.jitsi-internal.ref ];
         volumes = [
@@ -89,7 +89,7 @@ in
       };
 
       jitsi-jicofo.containerConfig = {
-        image = "jitsi/jicofo:${jitsiVersion}";
+        image = "docker.io/jitsi/jicofo:${jitsiVersion}";
         noNewPrivileges = true;
         networks = [ networks.jitsi-internal.ref ];
         volumes = [ "/var/lib/jitsi-jicofo-config:/config" ];
@@ -106,7 +106,7 @@ in
       };
 
       jitsi-jvb.containerConfig = {
-        image = "jitsi/jvb:${jitsiVersion}";
+        image = "docker.io/jitsi/jvb:${jitsiVersion}";
         noNewPrivileges = true;
         networks = [ networks.jitsi-internal.ref ];
         volumes = [ "/var/lib/jitsi-jvb-config:/config" ];
