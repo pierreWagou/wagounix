@@ -78,7 +78,7 @@ let
           entrypoints = [ "smtps" ];
           service = "stalwart-smtps";
           tls = {
-            certresolver = "letsencrypt";
+            passthrough = true;
           };
         };
         imaps = {
@@ -86,7 +86,7 @@ let
           entrypoints = [ "imaps" ];
           service = "stalwart-imaps";
           tls = {
-            certresolver = "letsencrypt";
+            passthrough = true;
           };
         };
       };
@@ -164,12 +164,42 @@ in
     };
   };
 
-  virtualisation.quadlet.containers.traefik.containerConfig = traefikSvc.containerConfig;
-  virtualisation.quadlet.containers.traefik.serviceConfig = traefikSvc.serviceConfig // {
-    TimeoutStartSec = "120";
+  virtualisation.quadlet.containers = {
+    traefik.containerConfig = traefikSvc.containerConfig;
+    traefik.serviceConfig = traefikSvc.serviceConfig // {
+      TimeoutStartSec = "120";
+    };
+
+    # Exports Traefik's ACME certs as files for Stalwart (mail TLS).
+    traefik-certs-dumper.containerConfig = {
+      image = "ghcr.io/kereis/traefik-certs-dumper:latest";
+      noNewPrivileges = true;
+      networks = [ config.virtualisation.quadlet.networks.proxy.ref ];
+      volumes = [
+        "/var/lib/traefik/letsencrypt:/traefik:ro"
+        "/var/lib/traefik/certs:/output"
+      ];
+    };
   };
 
-  systemd.tmpfiles.rules = traefikSvc.tmpfilesRules ++ [
-    "d /var/lib/traefik/letsencrypt 0755 root root -"
-  ];
+  # Reload Stalwart when dumped certs change (Traefik renews ~60d;
+  # Stalwart only reads the files at load).
+  systemd = {
+    paths.stalwart-cert-reload = {
+      wantedBy = [ "multi-user.target" ];
+      pathConfig = {
+        PathModified = "/var/lib/traefik/certs";
+      };
+    };
+    services.stalwart-cert-reload = {
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.systemd}/bin/systemctl restart stalwart.service";
+      };
+    };
+    tmpfiles.rules = traefikSvc.tmpfilesRules ++ [
+      "d /var/lib/traefik/letsencrypt 0755 root root -"
+      "d /var/lib/traefik/certs 0755 root root -"
+    ];
+  };
 }

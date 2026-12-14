@@ -23,6 +23,7 @@ let
     };
     volumes = [
       "/var/lib/stalwart-v1:/var/lib/stalwart-v1"
+      "/var/lib/traefik/certs:/data/certs:ro"
       "${configJson}:/etc/stalwart/config.json:ro"
       "/var/lib/stalwart-logs:/var/log/stalwart"
     ];
