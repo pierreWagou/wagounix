@@ -71,6 +71,40 @@ let
         homeassistant-service.loadBalancer.servers = [ { url = "http://host.containers.internal:8123"; } ];
       };
     };
+    tcp = {
+      routers = {
+        smtps = {
+          rule = "HostSNI(`mail.${host.domain}`)";
+          entrypoints = [ "smtps" ];
+          service = "stalwart-smtps";
+          tls = {
+            certresolver = "letsencrypt";
+          };
+        };
+        imaps = {
+          rule = "HostSNI(`mail.${host.domain}`)";
+          entrypoints = [ "imaps" ];
+          service = "stalwart-imaps";
+          tls = {
+            certresolver = "letsencrypt";
+          };
+        };
+      };
+      services = {
+        stalwart-smtps.loadBalancer = {
+          servers = [ { address = "stalwart:465"; } ];
+          proxyProtocol = {
+            version = 2;
+          };
+        };
+        stalwart-imaps.loadBalancer = {
+          servers = [ { address = "stalwart:993"; } ];
+          proxyProtocol = {
+            version = 2;
+          };
+        };
+      };
+    };
   };
   traefikSvc = ws.mkWebService {
     name = "traefik";
@@ -82,6 +116,8 @@ let
     publishPorts = [
       "443:443"
       "80:80"
+      "465:465"
+      "993:993"
     ];
     volumes = [
       "/run/podman/podman.sock:/run/podman/podman.sock:ro"
@@ -102,6 +138,8 @@ let
       "--providers.file.filename=/etc/traefik/dynamic.yml"
       "--entrypoints.web.address=:80"
       "--entrypoints.websecure.address=:443"
+      "--entrypoints.smtps.address=:465"
+      "--entrypoints.imaps.address=:993"
       "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       "--entrypoints.web.http.redirections.entrypoint.permanent=true"

@@ -29,10 +29,8 @@ let
     environmentFiles = [ config.sops.templates."stalwart.env".path ];
     publishPorts = [
       "0.0.0.0:25:25/tcp"
-      "0.0.0.0:465:465/tcp"
       "0.0.0.0:587:587/tcp"
       "0.0.0.0:143:143/tcp"
-      "0.0.0.0:993:993/tcp"
       "0.0.0.0:4190:4190/tcp"
     ];
     dataDirs = [
