@@ -20,7 +20,6 @@
       4190
       389
       636
-      4443 # Jitsi Videobridge TCP harvest fallback
     ];
     allowedUDPPorts = [
       53

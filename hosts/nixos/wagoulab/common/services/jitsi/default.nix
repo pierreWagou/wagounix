@@ -141,17 +141,15 @@ in
           XMPP_AUTH_DOMAIN = "auth.meet.jitsi";
           XMPP_INTERNAL_MUC_DOMAIN = "internal-muc.meet.jitsi";
           JVB_AUTH_USER = "jvb";
-          # Media bypasses the HTTP tunnel; advertise the router-forwarded
-          # public UDP endpoint directly to clients.
+          # Media bypasses the HTTP tunnel; advertise both the LAN address
+          # (direct ICE for local clients) and the router-forwarded public
+          # endpoint (this image release has no TCP harvester — UDP only).
           JVB_ADVERTISE_IPS = host.jitsiAdvertiseEndpoint;
           JVB_STUN_SERVERS = "stun.l.google.com:19302,stun1.l.google.com:19302";
-          JVB_TCP_HARVESTER_PORT = "4443";
-          JVB_TCP_MAPPED_PORT = "4443";
           TZ = "Europe/Paris";
         };
         publishPorts = [
           "10000:10000/udp"
-          "4443:4443"
         ];
       };
     };

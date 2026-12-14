@@ -24,7 +24,9 @@ rec {
     "172.16.0.0/12"
   ];
   traefikProxyIP = "10.89.0.250";
-  jitsiAdvertiseEndpoint = "90.0.147.27#10000";
+  # Split-horizon: LAN clients dial the server directly (no NAT hairpin),
+  # external clients the router-forwarded public port.
+  jitsiAdvertiseEndpoint = "${serverIP},90.0.147.27#10000";
 
   ports = {
     ttyd = 7681;
