@@ -152,6 +152,20 @@ let
           };
         }
         {
+          "Zulip" = {
+            icon = "zulip.svg";
+            href = "https://channel.${host.domain}";
+            description = "Team chat";
+          };
+        }
+        {
+          "Jitsi Meet" = {
+            icon = "jitsi.svg";
+            href = "https://nightcall.${host.domain}";
+            description = "Video meetings";
+          };
+        }
+        {
           "Dokploy" = {
             icon = "dokploy.svg";
             href = "https://apps.${host.domain}";
