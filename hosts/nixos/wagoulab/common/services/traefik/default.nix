@@ -154,6 +154,15 @@ let
       "--certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53"
     ];
   };
+  fixMailCertPermissions = pkgs.writeShellScript "fix-mail-cert-permissions" ''
+    cert_dir=/var/lib/traefik/certs/wagou.fr
+    key="$cert_dir/key.pem"
+    if [ -f "$key" ]; then
+      ${pkgs.coreutils}/bin/chgrp 2000 "$key"
+      ${pkgs.coreutils}/bin/chmod 0640 "$key"
+      ${pkgs.systemd}/bin/systemctl try-restart stalwart.service
+    fi
+  '';
 in
 {
   sops = {
@@ -183,18 +192,20 @@ in
   };
 
   # Reload Stalwart when dumped certs change (Traefik renews ~60d;
-  # Stalwart only reads the files at load).
+  # Stalwart only reads the files at load. The dumper writes the private key
+  # root-only, so grant the Stalwart container group read access first.
   systemd = {
     paths.stalwart-cert-reload = {
       wantedBy = [ "multi-user.target" ];
       pathConfig = {
-        PathModified = "/var/lib/traefik/certs";
+        PathChanged = "/var/lib/traefik/certs/wagou.fr/key.pem";
       };
     };
     services.stalwart-cert-reload = {
+      wantedBy = [ "multi-user.target" ];
       serviceConfig = {
         Type = "oneshot";
-        ExecStart = "${pkgs.systemd}/bin/systemctl restart stalwart.service";
+        ExecStart = "${fixMailCertPermissions}";
       };
     };
     tmpfiles.rules = traefikSvc.tmpfilesRules ++ [
