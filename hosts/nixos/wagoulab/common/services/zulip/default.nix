@@ -18,12 +18,13 @@ let
       SETTING_MEMCACHED_LOCATION = "zulip-memcached:11211";
       SETTING_RABBITMQ_HOST = "zulip-rabbitmq";
       SETTING_REDIS_HOST = "zulip-redis";
-      # Outbound mail (invites, notifications). Fill SMTP creds via sops.
-      SETTING_EMAIL_HOST = "smtp.eu.mailgun.org";
-      SETTING_EMAIL_PORT = "587";
-      SETTING_EMAIL_HOST_USER = "postmaster@${host.domain}";
-      SETTING_EMAIL_USE_TLS = "True";
-      SETTING_NOREPLY_EMAIL_ADDRESS = "noreply@${host.domain}";
+      # Outbound mail (invites, notifications) via self-hosted Stalwart.
+      SETTING_EMAIL_HOST = "mail.${host.domain}";
+      SETTING_EMAIL_PORT = "465";
+      SETTING_EMAIL_HOST_USER = "zulip@${host.domain}";
+      SETTING_EMAIL_USE_SSL = "True";
+      SETTING_NOREPLY_EMAIL_ADDRESS = "zulip@${host.domain}";
+      SETTING_ADD_TOKENS_TO_NOREPLY_ADDRESS = "False";
       # TEMPORARY: allow creating the first organization, then remove + rebuild.
       SETTING_OPEN_REALM_CREATION = "True";
       ZULIP_AUTH_BACKENDS = "EmailAuthBackend,GenericOpenIdConnectBackend";
