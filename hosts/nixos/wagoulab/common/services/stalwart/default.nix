@@ -8,13 +8,13 @@
 let
   ws = import ../lib/web-service.nix { inherit config host; };
   # Kept byte-equivalent to the wizard output.
-  configJson = pkgs.writeText "stalwart-config.json" ''{"@type":"RocksDb","path":"/var/lib/stalwart/","blobSize":16834,"bufferSize":134217728,"poolWorkers":null}'';
-  # Pinned to 0.16.27: later 0.16.x pulls fetch the 2.x WebUI (built for
-  # Stalwart 1.x), which breaks the admin sign-in on 0.16 servers.
+  configJson = pkgs.writeText "stalwart-config.json" ''{"@type":"RocksDb","path":"/var/lib/stalwart-v1/","blobSize":16834,"bufferSize":134217728,"poolWorkers":null}'';
+  # Migrated 0.16.27 -> 1.x via stalwart-migrate (store copy, not in-place).
+  # Old 0.16 store kept at /var/lib/stalwart as rollback backup (do not delete yet).
   svc = ws.mkWebService {
     name = "stalwart";
     subdomain = "mailbox";
-    image = "docker.io/stalwartlabs/stalwart:v0.16.27";
+    image = "docker.io/stalwartlabs/stalwart:v1.2.4";
     port = 8080;
     addCapabilities = [ "NET_BIND_SERVICE" ];
     env = {
@@ -22,7 +22,7 @@ let
       STALWART_PUBLIC_URL = "https://mailbox.${host.domain}";
     };
     volumes = [
-      "/var/lib/stalwart:/var/lib/stalwart"
+      "/var/lib/stalwart-v1:/var/lib/stalwart-v1"
       "${configJson}:/etc/stalwart/config.json:ro"
       "/var/lib/stalwart-logs:/var/log/stalwart"
     ];
@@ -37,6 +37,7 @@ let
     ];
     dataDirs = [
       "/var/lib/stalwart"
+      "/var/lib/stalwart-v1"
       "/var/lib/stalwart-logs"
     ];
     dataDirsMode = "0755 2000 2000";
