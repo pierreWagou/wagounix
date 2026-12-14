@@ -20,9 +20,6 @@ let
     env = {
       STALWART_HOSTNAME = "mail.${host.domain}";
       STALWART_PUBLIC_URL = "https://mailbox.${host.domain}";
-      # TEMPORARY recovery window (login 401s): plain-HTTP 8080, mail stopped.
-      # Remove after admin access is regained.
-      STALWART_RECOVERY_MODE = "1";
     };
     volumes = [
       "/var/lib/stalwart:/var/lib/stalwart"
