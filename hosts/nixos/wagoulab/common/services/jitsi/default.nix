@@ -19,7 +19,7 @@ let
     name = "jitsi-web";
     subdomain = "nightcall";
     image = "ghcr.io/jitsi/web:${jitsiVersion}";
-    port = 80;
+    port = 8000;
     env = xmppEnv // {
       PUBLIC_URL = "https://nightcall.${host.domain}";
       JICOFO_AUTH_USER = "focus";
@@ -27,6 +27,7 @@ let
       ENABLE_AUTH = "1";
       ENABLE_GUESTS = "1";
       ENABLE_LETSENCRYPT = "0";
+      DISABLE_HTTPS = "1";
       ENABLE_HTTP_REDIRECT = "0";
       ENABLE_TRANSCRIPTIONS = "0";
     };
@@ -64,15 +65,28 @@ in
     networks.jitsi-internal = { };
 
     containers = {
-      jitsi-web.containerConfig = web.containerConfig;
+      jitsi-web.containerConfig = web.containerConfig // {
+        readOnly = true;
+        tmpfses = [
+          "/run:size=16M,mode=1750,exec"
+          "/tmp:size=16M,mode=1777,noexec"
+        ];
+        volumes = web.containerConfig.volumes ++ [ "/var/lib/jitsi-storage-web:/storage" ];
+      };
 
       jitsi-prosody.containerConfig = {
         image = "ghcr.io/jitsi/prosody:${jitsiVersion}";
         noNewPrivileges = true;
+        readOnly = true;
+        tmpfses = [
+          "/run:size=16M,mode=1750,exec"
+          "/tmp:size=16M,mode=1777,noexec"
+        ];
         networks = [ networks.jitsi-internal.ref ];
         volumes = [
           "/var/lib/jitsi-prosody-config:/config"
           "/var/lib/jitsi-prosody-plugins:/prosody-plugins-custom"
+          "/var/lib/jitsi-storage-prosody:/var/lib/prosody"
         ];
         environmentFiles = [ config.sops.templates."jitsi.env".path ];
         environments = xmppEnv // {
@@ -91,6 +105,11 @@ in
       jitsi-jicofo.containerConfig = {
         image = "ghcr.io/jitsi/jicofo:${jitsiVersion}";
         noNewPrivileges = true;
+        readOnly = true;
+        tmpfses = [
+          "/run:size=32M,mode=1750,exec"
+          "/tmp:size=16M,mode=1777,noexec"
+        ];
         networks = [ networks.jitsi-internal.ref ];
         volumes = [ "/var/lib/jitsi-jicofo-config:/config" ];
         environmentFiles = [ config.sops.templates."jitsi.env".path ];
@@ -108,6 +127,11 @@ in
       jitsi-jvb.containerConfig = {
         image = "ghcr.io/jitsi/jvb:${jitsiVersion}";
         noNewPrivileges = true;
+        readOnly = true;
+        tmpfses = [
+          "/run:size=32M,mode=1750,exec"
+          "/tmp:size=16M,mode=1777,noexec"
+        ];
         networks = [ networks.jitsi-internal.ref ];
         volumes = [ "/var/lib/jitsi-jvb-config:/config" ];
         environmentFiles = [ config.sops.templates."jitsi.env".path ];
@@ -137,5 +161,7 @@ in
     "d /var/lib/jitsi-prosody-plugins 0755 root root -"
     "d /var/lib/jitsi-jicofo-config 0755 root root -"
     "d /var/lib/jitsi-jvb-config 0755 root root -"
+    "d /var/lib/jitsi-storage-web 0755 1000 1000 -"
+    "d /var/lib/jitsi-storage-prosody 0755 1000 1000 -"
   ];
 }
