@@ -185,7 +185,7 @@ in
         exec = [
           "sh"
           "-euc"
-          ''exec /usr/local/bin/docker-entrypoint.sh redis-server --requirepass "$REDIS_PASSWORD"''
+          ''chown redis:redis /data && exec /usr/local/bin/docker-entrypoint.sh redis-server --requirepass "$REDIS_PASSWORD"''
         ];
       };
     };
@@ -196,6 +196,6 @@ in
     ++ pg.tmpfilesRules
     ++ [
       "d /var/lib/zulip-rabbitmq 0755 root root -"
-      "d /var/lib/zulip-redis 0755 root root -"
+      "d /var/lib/zulip-redis 0755 999 1000 -"
     ];
 }
