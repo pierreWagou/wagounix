@@ -9,10 +9,12 @@ let
   ws = import ../lib/web-service.nix { inherit config host; };
   # Kept byte-equivalent to the wizard output.
   configJson = pkgs.writeText "stalwart-config.json" ''{"@type":"RocksDb","path":"/var/lib/stalwart/","blobSize":16834,"bufferSize":134217728,"poolWorkers":null}'';
+  # Pinned to 0.16.27: later 0.16.x pulls fetch the 2.x WebUI (built for
+  # Stalwart 1.x), which breaks the admin sign-in on 0.16 servers.
   svc = ws.mkWebService {
     name = "stalwart";
     subdomain = "mailbox";
-    image = "docker.io/stalwartlabs/stalwart:v0.16";
+    image = "docker.io/stalwartlabs/stalwart:v0.16.27";
     port = 8080;
     addCapabilities = [ "NET_BIND_SERVICE" ];
     env = {
