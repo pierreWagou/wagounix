@@ -83,6 +83,7 @@ in
           "/tmp:size=16M,mode=1777,noexec"
         ];
         networks = [ networks.jitsi-internal.ref ];
+        networkAliases = [ "xmpp.meet.jitsi" ];
         volumes = [
           "/var/lib/jitsi-prosody-config:/config"
           "/var/lib/jitsi-prosody-plugins:/prosody-plugins-custom"
