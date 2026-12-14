@@ -23,7 +23,6 @@ let
       # TEMPORARY recovery window (login 401s): plain-HTTP 8080, mail stopped.
       # Remove after admin access is regained.
       STALWART_RECOVERY_MODE = "1";
-      STALWART_RECOVERY_MODE_BIND = "127.0.0.1";
     };
     volumes = [
       "/var/lib/stalwart:/var/lib/stalwart"
@@ -32,7 +31,6 @@ let
     ];
     environmentFiles = [ config.sops.templates."stalwart.env".path ];
     publishPorts = [
-      "127.0.0.1:8080:8080/tcp"
       "0.0.0.0:25:25/tcp"
       "0.0.0.0:465:465/tcp"
       "0.0.0.0:587:587/tcp"
