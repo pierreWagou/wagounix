@@ -42,9 +42,8 @@ let
       all_proxy = "";
       NO_PROXY = "localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16,.wagou.fr";
       no_proxy = "localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16,.wagou.fr";
-      # Main Traefik container on the proxy network (last hop before Zulip).
-      # If Zulip's config error names a different IP, update this value.
-      LOADBALANCER_IPS = "10.89.0.203";
+      # Static proxy-network address of Traefik (last hop before Zulip).
+      LOADBALANCER_IPS = host.traefikProxyIP;
     };
     environmentFiles = [
       config.sops.templates."zulip.env".path

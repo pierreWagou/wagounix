@@ -174,7 +174,9 @@ in
   };
 
   virtualisation.quadlet.containers = {
-    traefik.containerConfig = traefikSvc.containerConfig;
+    traefik.containerConfig = traefikSvc.containerConfig // {
+      ip = host.traefikProxyIP;
+    };
     traefik.serviceConfig = traefikSvc.serviceConfig // {
       TimeoutStartSec = "120";
     };
