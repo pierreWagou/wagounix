@@ -11,6 +11,7 @@ let
     XMPP_GUEST_DOMAIN = "guest.meet.jitsi";
     XMPP_MUC_DOMAIN = "muc.meet.jitsi";
     XMPP_INTERNAL_MUC_DOMAIN = "internal-muc.meet.jitsi";
+    XMPP_HIDDEN_DOMAIN = "hidden.meet.jitsi";
     XMPP_RECORDER_DOMAIN = "recorder.meet.jitsi";
     TZ = "Europe/Paris";
   };
@@ -29,6 +30,7 @@ let
       ENABLE_LETSENCRYPT = "0";
       DISABLE_HTTPS = "1";
       ENABLE_HTTP_REDIRECT = "0";
+      ENABLE_RECORDING = "1";
       ENABLE_TRANSCRIPTIONS = "0";
     };
     environmentFiles = [ config.sops.templates."jitsi.env".path ];
@@ -49,6 +51,16 @@ in
         sopsFile = ./secrets.yaml;
         mode = "0400";
       };
+
+      jitsi-jibri-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
+
+      jitsi-recorder-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
     };
 
     templates = {
@@ -56,6 +68,13 @@ in
         content = ''
           JICOFO_AUTH_PASSWORD=${config.sops.placeholder.jitsi-jicofo-password}
           JVB_AUTH_PASSWORD=${config.sops.placeholder.jitsi-jvb-password}
+        '';
+      };
+
+      "jitsi-jibri.env" = {
+        content = ''
+          JIBRI_XMPP_PASSWORD=${config.sops.placeholder.jitsi-jibri-password}
+          JIBRI_RECORDER_PASSWORD=${config.sops.placeholder.jitsi-recorder-password}
         '';
       };
     };
@@ -89,7 +108,10 @@ in
           "/var/lib/jitsi-prosody-plugins:/prosody-plugins-custom"
           "/var/lib/jitsi-storage-prosody:/var/lib/prosody"
         ];
-        environmentFiles = [ config.sops.templates."jitsi.env".path ];
+        environmentFiles = [
+          config.sops.templates."jitsi.env".path
+          config.sops.templates."jitsi-jibri.env".path
+        ];
         environments = xmppEnv // {
           XMPP_MODULES = "";
           XMPP_MUC_MODULES = "";
@@ -98,7 +120,10 @@ in
           JVB_AUTH_USER = "jvb";
           ENABLE_AUTH = "1";
           ENABLE_GUESTS = "1";
+          ENABLE_RECORDING = "1";
           ENABLE_LOBBY = "0";
+          JIBRI_XMPP_USER = "jibri";
+          JIBRI_RECORDER_USER = "recorder";
           GLOBAL_MODULES = "statistics,vcard,muc_lobby_rooms";
         };
       };
@@ -118,9 +143,12 @@ in
           XMPP_DOMAIN = "meet.jitsi";
           XMPP_AUTH_DOMAIN = "auth.meet.jitsi";
           XMPP_INTERNAL_MUC_DOMAIN = "internal-muc.meet.jitsi";
+          XMPP_HIDDEN_DOMAIN = "hidden.meet.jitsi";
           XMPP_SERVER = "jitsi-prosody";
           JICOFO_AUTH_USER = "focus";
           JICOFO_ENABLE_HEALTH_CHECKS = "true";
+          ENABLE_RECORDING = "1";
+          JIBRI_BREWERY_MUC = "jibribrewery";
           TZ = "Europe/Paris";
         };
       };
@@ -141,6 +169,7 @@ in
           XMPP_DOMAIN = "meet.jitsi";
           XMPP_AUTH_DOMAIN = "auth.meet.jitsi";
           XMPP_INTERNAL_MUC_DOMAIN = "internal-muc.meet.jitsi";
+          XMPP_HIDDEN_DOMAIN = "hidden.meet.jitsi";
           JVB_AUTH_USER = "jvb";
           # Media bypasses the HTTP tunnel; advertise both the LAN address
           # (direct ICE for local clients) and the router-forwarded public
@@ -153,6 +182,40 @@ in
           "10000:10000/udp"
         ];
       };
+
+      jitsi-jibri.containerConfig = {
+        image = "ghcr.io/jitsi/jibri:${jitsiVersion}";
+        noNewPrivileges = true;
+        readOnly = true;
+        tmpfses = [
+          "/run:size=256M,mode=1777,exec"
+          "/tmp:size=256M,mode=1777,noexec"
+        ];
+        shmSize = "2gb";
+        networks = [ networks.jitsi-internal.ref ];
+        volumes = [
+          "/var/lib/jitsi-jibri-config:/config"
+          "/var/lib/jitsi-storage-jibri:/storage"
+        ];
+        environmentFiles = [ config.sops.templates."jitsi-jibri.env".path ];
+        environments = {
+          DISPLAY = ":0";
+          PUBLIC_URL = "https://nightcall.${host.domain}";
+          XMPP_SERVER = "jitsi-prosody";
+          XMPP_DOMAIN = "meet.jitsi";
+          XMPP_AUTH_DOMAIN = "auth.meet.jitsi";
+          XMPP_INTERNAL_MUC_DOMAIN = "internal-muc.meet.jitsi";
+          XMPP_HIDDEN_DOMAIN = "hidden.meet.jitsi";
+          XMPP_MUC_DOMAIN = "muc.meet.jitsi";
+          XMPP_RECORDER_DOMAIN = "recorder.meet.jitsi";
+          JIBRI_XMPP_USER = "jibri";
+          JIBRI_RECORDER_USER = "recorder";
+          JIBRI_BREWERY_MUC = "jibribrewery";
+          JIBRI_RECORDING_DIR = "/storage/recordings";
+          XMPP_ENV_NAME = "nightcall";
+          TZ = "Europe/Paris";
+        };
+      };
     };
   };
 
@@ -161,7 +224,9 @@ in
     "d /var/lib/jitsi-prosody-plugins 0755 root root -"
     "d /var/lib/jitsi-jicofo-config 0755 root root -"
     "d /var/lib/jitsi-jvb-config 0755 root root -"
+    "d /var/lib/jitsi-jibri-config 0755 1000 1000 -"
     "d /var/lib/jitsi-storage-web 0755 1000 1000 -"
     "d /var/lib/jitsi-storage-prosody 0755 1000 1000 -"
+    "d /var/lib/jitsi-storage-jibri 0755 1000 1000 -"
   ];
 }
