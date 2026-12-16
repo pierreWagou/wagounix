@@ -62,6 +62,9 @@ let
       "/var/lib/pelican/panel-logs"
       "/var/lib/pelican/panel-plugins"
     ];
+    # The image runs as www-data (UID/GID 82); tmpfiles corrects ownership
+    # on existing directories as well as creating them on first boot.
+    dataDirsMode = "0750 82 82";
     serviceConfig = {
       TimeoutStartSec = 300;
     };
