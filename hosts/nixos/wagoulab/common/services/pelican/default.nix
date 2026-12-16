@@ -44,6 +44,7 @@ let
     subdomain = "play";
     image = "ghcr.io/pelican/panel:v1.0.0";
     port = 80;
+    addCapabilities = [ "NET_BIND_SERVICE" ];
     env = {
       APP_URL = "https://play.${host.domain}";
       BEHIND_PROXY = "true";
