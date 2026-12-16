@@ -56,6 +56,8 @@ rec {
     "pantone"
     "channel"
     "nightcall"
+    "play"
+    "node"
   ];
 
   appTunnelSubdomains = [
@@ -66,5 +68,6 @@ rec {
   dnsOnlySubdomains = [
     "satisfactory"
     "mail"
+    "mc" # Minecraft allocation hostname (direct TCP/UDP, no tunnel)
   ];
 }

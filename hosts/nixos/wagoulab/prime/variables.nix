@@ -57,6 +57,8 @@ rec {
     "pantone"
     "channel"
     "nightcall"
+    "play"
+    "node"
   ];
 
   # As above, additionally forwarded to Dokploy.
@@ -69,5 +71,6 @@ rec {
   dnsOnlySubdomains = [
     "satisfactory"
     "mail"
+    "mc" # Minecraft allocation hostname (direct TCP/UDP, no tunnel)
   ];
 }

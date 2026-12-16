@@ -44,6 +44,10 @@ let
       no_proxy = "localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16,.wagou.fr";
       # Static proxy-network address of Traefik (last hop before Zulip).
       LOADBALANCER_IPS = host.traefikProxyIP;
+      # Downsize from upstream defaults (16 uwsgi workers on 31G host).
+      CONFIG_application_server__uwsgi_processes = "4";
+      CONFIG_application_server__queue_workers_multiprocess = "False";
+      CONFIG_application_server__nginx_worker_processes = "1";
     };
     environmentFiles = [
       config.sops.templates."zulip.env".path

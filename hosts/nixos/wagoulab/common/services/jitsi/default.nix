@@ -32,6 +32,7 @@ let
       ENABLE_HTTP_REDIRECT = "0";
       ENABLE_RECORDING = "1";
       ENABLE_TRANSCRIPTIONS = "0";
+      ENABLE_LOBBY = "1";
     };
     environmentFiles = [ config.sops.templates."jitsi.env".path ];
     volumes = [ "/var/lib/jitsi-web-config:/config" ];
@@ -121,7 +122,7 @@ in
           ENABLE_AUTH = "1";
           ENABLE_GUESTS = "1";
           ENABLE_RECORDING = "1";
-          ENABLE_LOBBY = "0";
+          ENABLE_LOBBY = "1";
           JIBRI_XMPP_USER = "jibri";
           JIBRI_RECORDER_USER = "recorder";
           GLOBAL_MODULES = "statistics,vcard,muc_lobby_rooms";

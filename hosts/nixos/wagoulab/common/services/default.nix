@@ -32,5 +32,6 @@ _: {
     ./omnigent
     ./zulip
     ./jitsi
+    ./pelican
   ];
 }

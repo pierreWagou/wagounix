@@ -186,6 +186,13 @@ let
             description = "Game server";
           };
         }
+        {
+          "Pelican" = {
+            href = "https://play.${host.domain}";
+            description = "Game server panel";
+            siteMonitor = "http://pelican:80";
+          };
+        }
       ];
     }
     {
