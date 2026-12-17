@@ -293,7 +293,7 @@ let
   homepage = ws.mkWebService {
     name = "homepage";
     subdomain = "dash";
-    image = "ghcr.io/gethomepage/homepage:v1.13.1";
+    image = "ghcr.io/gethomepage/homepage:v1.13.2";
     port = 3000;
     healthCmd = "none";
     env = {
