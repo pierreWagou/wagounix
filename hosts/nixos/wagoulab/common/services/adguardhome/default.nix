@@ -92,7 +92,7 @@ let
   svc = ws.mkWebService {
     name = "adguard";
     subdomain = "guard";
-    image = "docker.io/adguard/adguardhome:v0.107.76";
+    image = "docker.io/adguard/adguardhome:v0.107.80";
     port = 3000;
     # Overrides Podman DNS injection, which caused 2s timeouts on every PTR query.
     dns = [ "127.0.0.1" ];
