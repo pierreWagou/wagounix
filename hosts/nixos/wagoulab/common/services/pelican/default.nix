@@ -46,6 +46,7 @@ let
     env = {
       APP_URL = "https://play.${host.domain}";
       BEHIND_PROXY = "true";
+      AUTH_DISABLE_PASSWORD_LOGIN = "true";
       # Traefik proxy network; panel must trust X-Forwarded-* from it.
       TRUSTED_PROXIES = "10.89.0.0/16";
       XDG_DATA_HOME = "/pelican-data";

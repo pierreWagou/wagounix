@@ -188,9 +188,10 @@ let
         }
         {
           "Pelican" = {
+            icon = "si-pelican";
             href = "https://play.${host.domain}";
             description = "Game server panel";
-            siteMonitor = "http://pelican:80";
+            siteMonitor = "http://pelican:80/up";
           };
         }
       ];
