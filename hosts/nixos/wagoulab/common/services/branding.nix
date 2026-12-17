@@ -109,7 +109,7 @@ let
   imgproxy = ws.mkWebService {
     name = "imgproxy";
     subdomain = "assets";
-    image = "docker.io/darthsim/imgproxy:v4.0.3";
+    image = "docker.io/darthsim/imgproxy:v4.0.27";
     port = 8080;
     env = {
       IMGPROXY_LOCAL_FILESYSTEM_ROOT = "/images";
