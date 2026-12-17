@@ -156,6 +156,7 @@ let
             icon = "zulip.svg";
             href = "https://channel.${host.domain}";
             description = "Team chat";
+            siteMonitor = "http://zulip:80";
           };
         }
         {
@@ -163,6 +164,7 @@ let
             icon = "jitsi.svg";
             href = "https://nightcall.${host.domain}";
             description = "Video meetings";
+            siteMonitor = "http://jitsi-web:8000";
           };
         }
         {
@@ -177,7 +179,8 @@ let
             icon = "home-assistant.svg";
             href = "https://home.${host.domain}";
             description = "Home automation";
-            siteMonitor = "http://home-assistant:8123";
+            # HA uses host networking, so it has no proxy-network DNS alias.
+            siteMonitor = "http://${host.serverIP}:8123";
           };
         }
         {
