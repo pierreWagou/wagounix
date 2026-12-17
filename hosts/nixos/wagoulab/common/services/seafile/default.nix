@@ -62,7 +62,7 @@ let
   frontend = ws.mkWebService {
     name = "seafile";
     subdomain = "disk";
-    image = "docker.io/seafileltd/seafile-mc:13.0.21";
+    image = "docker.io/seafileltd/seafile-mc:13.0.32";
     port = 80;
     env = {
       SEAFILE_MYSQL_DB_HOST = "seafile-db";
