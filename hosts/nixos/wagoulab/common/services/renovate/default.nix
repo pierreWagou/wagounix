@@ -95,7 +95,7 @@ in
           --env RENOVATE_PLATFORM=github \
           --env RENOVATE_AUTODISCOVER=true \
           --env RENOVATE_TOKEN="$TOKEN" \
-          --env LOG_LEVEL=info \
+          --env LOG_LEVEL=debug \
           ghcr.io/renovatebot/renovate:45.39.1
       '';
       PrivateTmp = true;
