@@ -140,7 +140,13 @@ in
               - 10.89.0.0/16
           system:
             data: /var/lib/pelican/volumes
+            tmp_directory: /var/lib/pelican/tmp
             timezone: ${host.timezone}
+            user:
+              passwd:
+                directory: /var/lib/pelican/passwd
+            machine_id:
+              directory: /var/lib/pelican/machine-id
             sftp:
               bind_address: 0.0.0.0
               bind_port: 2022
