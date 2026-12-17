@@ -130,7 +130,7 @@ let
   };
   pg = ws.mkPostgres {
     name = "authentik-postgres";
-    image = "docker.io/library/postgres:16-alpine";
+    image = "docker.io/library/postgres:16.16-alpine3.25";
     db = "authentik";
     user = "authentik";
     passwordEnvFile = config.sops.templates."authentik-postgres.env".path;
@@ -210,7 +210,7 @@ in
 
     authentik-ldap = {
       containerConfig = {
-        image = "ghcr.io/goauthentik/ldap:latest";
+        image = "ghcr.io/goauthentik/ldap:2026.5.8";
         noNewPrivileges = true;
         networks = [
           networks.proxy.ref

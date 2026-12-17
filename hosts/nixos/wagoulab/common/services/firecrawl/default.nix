@@ -69,7 +69,8 @@ let
   };
   playwright = ws.mkWebService {
     name = "firecrawl-playwright";
-    image = "ghcr.io/firecrawl/playwright-service:latest";
+    # Upstream publishes no version tags; Renovate tracks latest by digest.
+    image = "ghcr.io/firecrawl/playwright-service:latest@sha256:937fd57c1f093a2117d40ce0493bee4c9743ecc37f79564653b67425750903d6";
     exposeViaTraefik = false;
     networks = [ networks.firecrawl-internal.ref ];
     env = {
@@ -83,7 +84,7 @@ let
   };
   redis = ws.mkWebService {
     name = "firecrawl-redis";
-    image = "docker.io/library/redis:alpine";
+    image = "docker.io/library/redis:8.12.2-alpine";
     exposeViaTraefik = false;
     networks = [ networks.firecrawl-internal.ref ];
     # Upstream marks Valkey untested with Firecrawl — stay on Redis.
@@ -124,9 +125,10 @@ let
     };
   };
   # DB must be postgres (nuq-postgres hardcodes cron.database_name); renaming requires wiping the volume.
+  # Upstream publishes no version tags; Renovate tracks latest by digest.
   pg = ws.mkPostgres {
     name = "firecrawl-postgres";
-    image = "ghcr.io/firecrawl/nuq-postgres:latest";
+    image = "ghcr.io/firecrawl/nuq-postgres:latest@sha256:c2e33ff3b8d462800132cb4d9d00ea0069fb046784a85b471293931386b35fc5";
     db = "postgres";
     user = "firecrawl";
     passwordEnvFile = config.sops.templates."firecrawl-postgres.env".path;

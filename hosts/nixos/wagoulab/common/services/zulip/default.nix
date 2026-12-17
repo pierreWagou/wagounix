@@ -151,7 +151,7 @@ in
       zulip-postgres.containerConfig = pg.containerConfig;
 
       zulip-memcached.containerConfig = {
-        image = "docker.io/library/memcached:alpine";
+        image = "docker.io/library/memcached:1.6.47-alpine";
         noNewPrivileges = true;
         networks = [ networks.zulip-internal.ref ];
         environmentFiles = [ config.sops.templates."zulip-memcached.env".path ];
@@ -181,7 +181,7 @@ in
       };
 
       zulip-redis.containerConfig = {
-        image = "docker.io/library/redis:alpine";
+        image = "docker.io/library/redis:8.12.2-alpine";
         noNewPrivileges = true;
         networks = [ networks.zulip-internal.ref ];
         volumes = [ "/var/lib/zulip-redis:/data" ];

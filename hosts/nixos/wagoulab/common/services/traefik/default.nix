@@ -183,7 +183,7 @@ in
 
     # Exports Traefik's ACME certs as files for Stalwart (mail TLS).
     traefik-certs-dumper.containerConfig = {
-      image = "ghcr.io/kereis/traefik-certs-dumper:latest";
+      image = "ghcr.io/kereis/traefik-certs-dumper:1.8.36";
       noNewPrivileges = true;
       networks = [ config.virtualisation.quadlet.networks.proxy.ref ];
       volumes = [

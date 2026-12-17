@@ -14,9 +14,10 @@
       "description": "Container images in Nix service files",
       "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/**/*.nix"],
       "matchStrings": [
-        "image\\s*=\\s*\"(?<depName>[^:\"$]+):(?<currentValue>[^\"$]+)\""
+        "image\\s*=\\s*\"(?<depName>[^:\"$]+):(?<currentValue>[^@\"$]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\""
       ],
-      "datasourceTemplate": "docker"
+      "datasourceTemplate": "docker",
+      "autoReplaceStringTemplate": "image = \"{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}\""
     },
     {
       "customType": "regex",
@@ -75,10 +76,11 @@
       "description": "Firecrawl API image variable (consumed via interpolation)",
       "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/firecrawl/default.nix"],
       "matchStrings": [
-        "firecrawlImage\\s*=\\s*\"(?<depName>[^:\"$]+):(?<currentValue>[^\"$]+)\""
+        "firecrawlImage\\s*=\\s*\"(?<depName>[^:\"$]+):(?<currentValue>[^@\"$]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\""
       ],
       "datasourceTemplate": "docker",
-      "versioningTemplate": "docker"
+      "versioningTemplate": "docker",
+      "autoReplaceStringTemplate": "firecrawlImage = \"{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}\""
     },
     {
       "customType": "regex",
@@ -120,7 +122,8 @@
     },
     {
       "description": "Firecrawl updates require manual review (schema coupling with the external firecrawl-mcp client)",
-      "matchPackagePatterns": ["firecrawl/firecrawl"],
+      "matchPackagePatterns": ["firecrawl/"],
+      "groupName": "firecrawl",
       "automerge": false
     }
   ]

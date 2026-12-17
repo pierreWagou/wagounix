@@ -10,7 +10,7 @@ let
   server = ws.mkWebService {
     name = "omnigent";
     subdomain = "ai";
-    image = "ghcr.io/omnigent-ai/omnigent-server:latest";
+    image = "ghcr.io/omnigent-ai/omnigent-server:v0.26.0";
     port = 8000;
     # Host DNS so the server-side JWKS fetch reaches Authentik directly, bypassing Cloudflare.
     dns = [ host.serverIP ];
@@ -30,7 +30,7 @@ let
   };
   pg = ws.mkPostgres {
     name = "omnigent-postgres";
-    image = "docker.io/library/postgres:16-alpine";
+    image = "docker.io/library/postgres:16.16-alpine3.25";
     passwordEnvFile = config.sops.templates."omnigent-postgres.env".path;
     networks = [ networks.omnigent-internal.ref ];
     shmSize = "256m";
