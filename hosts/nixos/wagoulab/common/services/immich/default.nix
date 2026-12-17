@@ -3,7 +3,7 @@
 let
   inherit (config.virtualisation.quadlet) networks containers;
   ws = import ../lib/web-service.nix { inherit config host; };
-  immichVersion = "v2.7.5";
+  immichVersion = "v3.4.3";
   server = ws.mkWebService {
     name = "immich";
     subdomain = "pixel";
