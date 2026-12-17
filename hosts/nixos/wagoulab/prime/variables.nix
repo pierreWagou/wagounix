@@ -31,8 +31,6 @@ rec {
   ports = {
     ttyd = 7681;
     webhook = 9000;
-    satisfactory = 7777;
-    satisfactoryReliable = 8888;
   };
 
   # Tunnel ingress + AdGuard rewrite + manual Cloudflare CNAME per entry.

@@ -13,7 +13,7 @@
 #   siblings. SFTP published on host :2022.
 # - Game traffic never touches Traefik/tunnel: allocations publish on the host
 #   via Docker; clients use dnsOnly hostnames (satisfactory.wagou.fr, mc…)
-#   with router port-forwards, same as the raw satisfactory container today.
+#   with router port-forwards.
 #
 # Bootstrap (two phases, wings token comes from the panel UI):
 # 1. Deploy this module with placeholder secrets, then visit
@@ -33,8 +33,6 @@
 # 3. Allocations tab: add IPs/ports (allocation IP = server LAN IP when behind
 #    the router NAT), import eggs (Satisfactory, Paper…), create servers.
 #    Router forwards needed per game (see firewall rules below).
-# 4. Migration: stop the legacy quadlet satisfactory container only AFTER the
-#    world is moved into a Pelican egg volume (same UDP 7777 / TCP 8888 ports).
 
 let
   ws = import ../lib/web-service.nix { inherit config host; };
