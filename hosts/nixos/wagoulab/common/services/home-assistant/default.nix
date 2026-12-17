@@ -45,13 +45,6 @@ let
     builtins.mapAttrs (_: d: "${d.file}:/config/dashboards/${baseNameOf d.file}:ro") dashboards
   );
 
-  # TEMP: HACS becomes built-in Marketplace from HA 2026.11 — then this seed goes away.
-  hacsVersion = "2.0.5";
-  hacsZip = pkgs.fetchurl {
-    url = "https://github.com/hacs/integration/releases/download/${hacsVersion}/hacs.zip";
-    hash = "sha256-l75rgkpPOOaDcozG3XI2f2uLrQpDQosbO5h6MIet9BM=";
-  };
-
   configFile = pkgs.writeText "home-assistant-configuration.yaml" ''
         default_config:
 
@@ -131,21 +124,5 @@ in
 
   systemd = {
     tmpfiles.rules = ha.tmpfilesRules;
-
-    services.home-assistant.serviceConfig.ExecStartPre = [
-      (pkgs.writeShellScript "home-assistant-hacs-seed" ''
-        set -euo pipefail
-        CUSTOM_COMPONENTS="/var/lib/home-assistant/custom_components"
-        HACS_DIR="$CUSTOM_COMPONENTS/hacs"
-        MARKER="$CUSTOM_COMPONENTS/.hacs-pinned-version"
-        if [ ! -d "$HACS_DIR" ] || [ ! -f "$MARKER" ] || [ "$(cat "$MARKER")" != "${hacsVersion}" ]; then
-          echo "seeding HACS ${hacsVersion}..."
-          rm -rf "$HACS_DIR"
-          mkdir -p "$CUSTOM_COMPONENTS"
-          ${pkgs.unzip}/bin/unzip -o -q ${hacsZip} -d "$HACS_DIR"
-          echo -n "${hacsVersion}" > "$MARKER"
-        fi
-      '')
-    ];
   };
 }
