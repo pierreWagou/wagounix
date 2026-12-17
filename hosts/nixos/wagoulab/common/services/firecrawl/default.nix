@@ -8,8 +8,11 @@
 let
   inherit (config.virtualisation.quadlet) networks containers;
   ws = import ../lib/web-service.nix { inherit config host; };
-  # Pinned by digest: 2.11.x rejects the /v2/search schema fields firecrawl-mcp sends.
-  firecrawlImage = "ghcr.io/firecrawl/firecrawl@sha256:305ffea700eca1f50f0875b049206b9202ebee0d8efe3a70cc859cad20d46a1a";
+  # Tag tracked by the firecrawl Renovate custom manager (renovate.json).
+  # The old digest pin existed because firecrawl-mcp used to send cloud-only
+  # /v2/search fields that 2.11 rejected; mcp >= 3.44 strips them via its
+  # self-hosted fallback, so plain tags are safe again.
+  firecrawlImage = "ghcr.io/firecrawl/firecrawl:2.11.209";
   api = ws.mkWebService {
     name = "firecrawl-api";
     subdomain = "crawl";

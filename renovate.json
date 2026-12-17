@@ -50,6 +50,38 @@
     },
     {
       "customType": "regex",
+      "description": "Jitsi component images share one version variable",
+      "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/jitsi/default.nix"],
+      "matchStrings": [
+        "jitsiVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "ghcr.io/jitsi/web",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Zulip server version variable",
+      "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/zulip/default.nix"],
+      "matchStrings": [
+        "zulipVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "ghcr.io/zulip/zulip-server",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Firecrawl API image variable (consumed via interpolation)",
+      "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/firecrawl/default.nix"],
+      "matchStrings": [
+        "firecrawlImage\\s*=\\s*\"(?<depName>[^:\"$]+):(?<currentValue>[^\"$]+)\""
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
       "description": "Valkey image version in variables.nix (shared by immich-redis, authentik-redis, seafile-redis)",
       "managerFilePatterns": [
         "hosts/nixos/wagoulab/prime/variables.nix",
@@ -84,6 +116,11 @@
       "description": "Authentik updates require manual review (coupled server + worker images)",
       "matchPackagePatterns": ["goauthentik/"],
       "groupName": "authentik",
+      "automerge": false
+    },
+    {
+      "description": "Firecrawl updates require manual review (schema coupling with the external firecrawl-mcp client)",
+      "matchPackagePatterns": ["firecrawl/firecrawl"],
       "automerge": false
     }
   ]
