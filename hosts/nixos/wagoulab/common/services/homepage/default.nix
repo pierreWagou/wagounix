@@ -181,14 +181,8 @@ let
           };
         }
         {
-          "Satisfactory" = {
-            icon = "satisfactory.png";
-            description = "Game server";
-          };
-        }
-        {
           "Pelican" = {
-            icon = "si-pelican";
+            icon = "https://pelican.dev/docs/img/logo-96.webp";
             href = "https://play.${host.domain}";
             description = "Game server panel";
             siteMonitor = "http://pelican:80/up";
