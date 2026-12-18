@@ -31,7 +31,7 @@ let
   tunnel = ws.mkWebService {
     name = "cloudflared";
     exposeViaTraefik = false;
-    image = "docker.io/cloudflare/cloudflared:2026.5.1";
+    image = "docker.io/cloudflare/cloudflared:2026.12.2";
     volumes = [
       "${configFile}:/etc/cloudflared/config.yml:ro"
       "${cloudflareCredentials}:/etc/cloudflared/credentials.json:ro"
