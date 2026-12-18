@@ -172,7 +172,7 @@ in
 
     penpot-admin-console = {
       containerConfig = {
-        image = "docker.io/penpotapp/admin-console:2.18";
+        image = "docker.io/penpotapp/admin-console:2.20";
         noNewPrivileges = true;
         networks = [ networks.penpot-internal.ref ];
         environments = {
