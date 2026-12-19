@@ -142,7 +142,7 @@ in
 
     penpot-exporter = {
       containerConfig = {
-        image = "docker.io/penpotapp/exporter:2.18";
+        image = "docker.io/penpotapp/exporter:2.20";
         noNewPrivileges = true;
         networks = [ networks.penpot-internal.ref ];
         environments = {
