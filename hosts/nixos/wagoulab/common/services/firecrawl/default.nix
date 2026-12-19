@@ -12,7 +12,7 @@ let
   # The old digest pin existed because firecrawl-mcp used to send cloud-only
   # /v2/search fields that 2.11 rejected; mcp >= 3.44 strips them via its
   # self-hosted fallback, so plain tags are safe again.
-  firecrawlImage = "ghcr.io/firecrawl/firecrawl:2.11.209";
+  firecrawlImage = "ghcr.io/firecrawl/firecrawl:2.11.979";
   api = ws.mkWebService {
     name = "firecrawl-api";
     subdomain = "crawl";
