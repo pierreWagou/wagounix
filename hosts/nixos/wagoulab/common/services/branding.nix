@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   host,
   ...
 }:
@@ -51,58 +50,11 @@ let
     blue = "#1e66f5";
   };
 
-  gradient = {
-    start = "#ff6b6b";
-    mid = "#ff2ecc";
-    end = "#7b2eff";
-  };
-
-  mkLogo =
-    name:
-    let
-      textContent = "WAGOU ${name}";
-      textLen = builtins.stringLength textContent;
-      textWidth = textLen * 12 + 16;
-      totalWidth = 38 + textWidth;
-    in
-    pkgs.writeText "logo-${lib.toLower name}.svg" ''
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${toString totalWidth} 40" preserveAspectRatio="xMinYMid meet">
-        <defs>
-          <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${gradient.start}"/>
-            <stop offset="50%" stop-color="${gradient.mid}"/>
-            <stop offset="100%" stop-color="${gradient.end}"/>
-          </linearGradient>
-          <clipPath id="stripes">
-            <rect x="0" y="0" width="32" height="17"/>
-            <rect x="0" y="19" width="32" height="2"/>
-            <rect x="0" y="23" width="32" height="2"/>
-            <rect x="0" y="27" width="32" height="2"/>
-          </clipPath>
-        </defs>
-        <circle cx="16" cy="20" r="12" fill="url(#sun)" clip-path="url(#stripes)"/>
-        <text x="38" y="27"
-              font-family="'JetBrains Mono', 'Fira Code', monospace"
-              font-size="16"
-              font-weight="700"
-              letter-spacing="2"
-              fill="url(#sun)">WAGOU ${name}</text>
-      </svg>
-    '';
-
-  brandingDir = pkgs.runCommand "branding-dir" { } ''
-    mkdir -p $out
-    cp ${./branding-assets}/* $out/
-    cp ${mkLogo "AUTH"} $out/logo-auth.svg
-    cp ${mkLogo "DISK"} $out/logo-disk.svg
-  '';
-
   assetsBaseUrl = "https://assets.${host.domain}/insecure";
 
   urls = {
     favicon = "${assetsBaseUrl}/plain/local:///favicon.svg";
-    logoAuth = "${assetsBaseUrl}/plain/local:///logo-auth.svg";
-    logoDisk = "${assetsBaseUrl}/plain/local:///logo-disk.svg";
+    logo = "${assetsBaseUrl}/plain/local:///logo.svg";
     bgCity = "${assetsBaseUrl}/plain/local:///city.jpg";
   };
 
@@ -123,7 +75,7 @@ let
       IMGPROXY_MAX_SRC_RESOLUTION = "50";
       IMGPROXY_QUALITY = "80";
     };
-    volumes = [ "${brandingDir}:/images:ro" ];
+    volumes = [ "${./branding-assets}:/images:ro" ];
   };
 in
 {
@@ -180,10 +132,9 @@ in
     files = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       default = {
-        logoDisk = "${brandingDir}/logo-disk.svg";
-        logoAuth = "${brandingDir}/logo-auth.svg";
-        favicon = "${brandingDir}/favicon.svg";
-        bgCity = "${brandingDir}/city.jpg";
+        logo = "${./branding-assets}/logo.svg";
+        favicon = "${./branding-assets}/favicon.svg";
+        bgCity = "${./branding-assets}/city.jpg";
       };
       readOnly = true;
       description = "Store paths for common branding assets (for seeding into stateful app data dirs that can't use URLs)";

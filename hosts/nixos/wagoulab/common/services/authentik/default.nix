@@ -103,7 +103,7 @@ let
   );
 
   brandBlueprint = pkgs.replaceVars ./wagou-brand.yaml {
-    logoUrl = branding.urls.logoAuth;
+    logoUrl = branding.urls.logo;
     faviconUrl = branding.urls.favicon;
     bgUrl = branding.urls.bgCity;
     customCss = escapedCss;

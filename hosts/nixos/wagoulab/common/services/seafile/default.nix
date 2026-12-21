@@ -155,7 +155,7 @@ in
       "# Branding (media-relative: Seahub prepends /media/ to these paths)"
       "SITE_NAME = 'Wagou Disk'"
       "SITE_TITLE = 'Wagou Disk'"
-      "LOGO_PATH = 'custom/logo-disk.svg'"
+      "LOGO_PATH = 'custom/logo.svg'"
       "LOGO_WIDTH = 250"
       "LOGO_HEIGHT = 40"
       "FAVICON_PATH = 'custom/favicon.svg'"
@@ -264,7 +264,7 @@ in
       chmod 644 "$CONF_DIR/seafdav.conf"
       mkdir -p "$CUSTOM_DIR"
       cp ${customCss} "$CUSTOM_DIR/custom.css"
-      cp ${branding.files.logoDisk} "$CUSTOM_DIR/logo-disk.svg"
+      cp ${branding.files.logo} "$CUSTOM_DIR/logo.svg"
       cp ${branding.files.favicon} "$CUSTOM_DIR/favicon.svg"
       cp ${branding.files.bgCity} "$CUSTOM_DIR/city.jpg"
       chmod 644 "$CUSTOM_DIR"/*
