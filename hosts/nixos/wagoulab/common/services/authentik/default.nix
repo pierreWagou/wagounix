@@ -9,7 +9,7 @@ let
   inherit (config.virtualisation.quadlet) networks;
   inherit (config.wagou) branding;
   ws = import ../lib/web-service.nix { inherit config host; };
-  authentikVersion = "2026.5.8";
+  authentikVersion = "2026.11.1";
   l = branding.palette.latte;
   m = branding.palette.mocha;
 
@@ -210,7 +210,7 @@ in
 
     authentik-ldap = {
       containerConfig = {
-        image = "ghcr.io/goauthentik/ldap:2026.5.8";
+        image = "ghcr.io/goauthentik/ldap:2026.11.1";
         noNewPrivileges = true;
         networks = [
           networks.proxy.ref
