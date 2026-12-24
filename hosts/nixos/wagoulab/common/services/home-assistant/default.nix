@@ -111,11 +111,21 @@ in
         sopsFile = ./secrets.yaml;
         mode = "0400";
       };
+
+      # SMTP password for home@wagou.fr. The SMTP integration is config-flow
+      # only (no YAML), so enter it once in the HA UI; kept here as !secret.
+      home-smtp-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
     };
 
     templates = {
       "ha-secrets.yaml" = {
-        content = "oidc_client_secret: ${config.sops.placeholder.oidc-client-secret}\n";
+        content = ''
+          oidc_client_secret: ${config.sops.placeholder.oidc-client-secret}
+          smtp_password: ${config.sops.placeholder.home-smtp-password}
+        '';
       };
     };
   };
