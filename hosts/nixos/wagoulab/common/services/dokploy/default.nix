@@ -28,6 +28,14 @@ in
         sopsFile = ./secrets.yaml;
         mode = "0400";
       };
+
+      # SMTP password for apps@wagou.fr, for Dokploy's UI-configured email
+      # notifications (host mail.wagou.fr:465). Not wired declaratively:
+      # Dokploy stores notification SMTP in its DB.
+      dokploy-smtp-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
     };
 
     templates = {
