@@ -43,6 +43,7 @@ let
     image = "ghcr.io/pelican/panel:v1.0.0";
     port = 80;
     addCapabilities = [ "NET_BIND_SERVICE" ];
+    environmentFiles = [ config.sops.templates."pelican-panel.env".path ];
     env = {
       APP_URL = "https://play.${host.domain}";
       BEHIND_PROXY = "true";
@@ -117,9 +118,29 @@ in
         sopsFile = ./secrets.yaml;
         mode = "0400";
       };
+
+      pelican-smtp-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
     };
 
     templates = {
+      # Outbound mail via self-hosted Stalwart (465 = implicit TLS, Laravel ssl).
+      "pelican-panel.env" = {
+        mode = "0400";
+        content = ''
+          MAIL_MAILER=smtp
+          MAIL_HOST=mail.${host.domain}
+          MAIL_PORT=465
+          MAIL_USERNAME=play@${host.domain}
+          MAIL_PASSWORD=${config.sops.placeholder.pelican-smtp-password}
+          MAIL_ENCRYPTION=ssl
+          MAIL_FROM_ADDRESS=play@${host.domain}
+          MAIL_FROM_NAME=Wagou Play
+        '';
+      };
+
       "pelican-wings-config" = {
         mode = "0400";
         content = ''
