@@ -124,6 +124,11 @@ in
         sopsFile = ./secrets.yaml;
         mode = "0400";
       };
+
+      seafile-smtp-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
     };
 
     templates = {
@@ -149,6 +154,15 @@ in
       "SERVICE_URL = 'https://disk.${host.domain}'"
       "FILE_SERVER_ROOT = 'https://disk.${host.domain}/seafhttp'"
       "TIME_ZONE = '${host.timezone}'"
+      ""
+      "# Outbound mail via self-hosted Stalwart (465 = implicit TLS)"
+      "EMAIL_HOST = 'mail.${host.domain}'"
+      "EMAIL_PORT = 465"
+      "EMAIL_HOST_USER = 'disk@${host.domain}'"
+      "EMAIL_HOST_PASSWORD = '${config.sops.placeholder.seafile-smtp-password}'"
+      "EMAIL_USE_SSL = True"
+      "DEFAULT_FROM_EMAIL = 'disk@${host.domain}'"
+      "SERVER_EMAIL = 'disk@${host.domain}'"
       ""
       "CSRF_TRUSTED_ORIGINS = ['https://disk.${host.domain}']"
       ""
