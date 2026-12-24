@@ -211,7 +211,7 @@ in
 
     penpot-mcp = {
       containerConfig = {
-        image = "docker.io/penpotapp/mcp:2.18";
+        image = "docker.io/penpotapp/mcp:2.20";
         noNewPrivileges = true;
         networks = [ networks.penpot-internal.ref ];
       };
