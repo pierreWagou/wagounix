@@ -21,9 +21,9 @@ let
       # Outbound mail (invites, notifications) via self-hosted Stalwart.
       SETTING_EMAIL_HOST = "mail.${host.domain}";
       SETTING_EMAIL_PORT = "465";
-      SETTING_EMAIL_HOST_USER = "zulip@${host.domain}";
+      SETTING_EMAIL_HOST_USER = "channel@${host.domain}";
       SETTING_EMAIL_USE_SSL = "True";
-      SETTING_NOREPLY_EMAIL_ADDRESS = "zulip@${host.domain}";
+      SETTING_NOREPLY_EMAIL_ADDRESS = "channel@${host.domain}";
       SETTING_ADD_TOKENS_TO_NOREPLY_ADDRESS = "False";
       # TEMPORARY: allow creating the first organization, then remove + rebuild.
       SETTING_OPEN_REALM_CREATION = "True";

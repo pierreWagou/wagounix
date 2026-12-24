@@ -15,7 +15,7 @@ let
       SMTP_HOST = "mail.${host.domain}";
       SMTP_PORT = "465";
       SMTP_SECURITY = "force_tls";
-      SMTP_FROM = "vaultwarden@${host.domain}";
+      SMTP_FROM = "vault@${host.domain}";
       HELO_NAME = "mail.${host.domain}";
     };
     volumes = [
@@ -43,7 +43,7 @@ in
       "vaultwarden.env" = {
         content = ''
           ADMIN_TOKEN=${config.sops.placeholder.vaultwarden-admin-token}
-          SMTP_USERNAME=vaultwarden@${host.domain}
+          SMTP_USERNAME=vault@${host.domain}
           SMTP_PASSWORD=${config.sops.placeholder.vaultwarden-smtp-password}
         '';
       };
