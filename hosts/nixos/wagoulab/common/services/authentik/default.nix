@@ -118,6 +118,11 @@ let
       AUTHENTIK_POSTGRESQL__HOST = "authentik-postgres";
       AUTHENTIK_POSTGRESQL__USER = "authentik";
       AUTHENTIK_POSTGRESQL__NAME = "authentik";
+      # Outbound mail via self-hosted Stalwart (465 = implicit TLS).
+      AUTHENTIK_EMAIL__HOST = "mail.${host.domain}";
+      AUTHENTIK_EMAIL__PORT = "465";
+      AUTHENTIK_EMAIL__FROM = "auth@${host.domain}";
+      AUTHENTIK_EMAIL__USE_SSL = "true";
     };
     environmentFiles = [ config.sops.templates."authentik.env".path ];
     volumes = [
@@ -158,6 +163,11 @@ in
         sopsFile = ./secrets.yaml;
         mode = "0400";
       };
+
+      authentik-smtp-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
     };
 
     templates = {
@@ -165,6 +175,8 @@ in
         content = builtins.concatStringsSep "\n" [
           "AUTHENTIK_SECRET_KEY=${config.sops.placeholder.authentik-secret-key}"
           "AUTHENTIK_POSTGRESQL__PASSWORD=${config.sops.placeholder.authentik-postgres-password}"
+          "AUTHENTIK_EMAIL__USERNAME=auth@${host.domain}"
+          "AUTHENTIK_EMAIL__PASSWORD=${config.sops.placeholder.authentik-smtp-password}"
         ];
       };
 
@@ -193,6 +205,10 @@ in
           AUTHENTIK_POSTGRESQL__HOST = "authentik-postgres";
           AUTHENTIK_POSTGRESQL__USER = "authentik";
           AUTHENTIK_POSTGRESQL__NAME = "authentik";
+          AUTHENTIK_EMAIL__HOST = "mail.${host.domain}";
+          AUTHENTIK_EMAIL__PORT = "465";
+          AUTHENTIK_EMAIL__FROM = "auth@${host.domain}";
+          AUTHENTIK_EMAIL__USE_SSL = "true";
         };
         environmentFiles = [ config.sops.templates."authentik.env".path ];
         volumes = [
