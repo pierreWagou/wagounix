@@ -37,7 +37,7 @@ let
   frontend = ws.mkWebService {
     name = "penpot";
     subdomain = "pantone";
-    image = "docker.io/penpotapp/frontend:2.18";
+    image = "docker.io/penpotapp/frontend:2.20";
     port = 8080;
     env = {
       PENPOT_FLAGS = flags;
