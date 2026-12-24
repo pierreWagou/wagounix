@@ -56,6 +56,8 @@ in
       };
     };
 
+    # Standard: services submit outbound mail to Stalwart (mail.${host.domain}:465);
+    # the relay provider is configured only here.
     templates = {
       "stalwart.env" = {
         content = ''
