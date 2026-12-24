@@ -102,7 +102,7 @@ in
 
     penpot-backend = {
       containerConfig = {
-        image = "docker.io/penpotapp/backend:2.18";
+        image = "docker.io/penpotapp/backend:2.20";
         noNewPrivileges = true;
         networks = [ networks.penpot-internal.ref ];
         volumes = [ "/var/lib/penpot/assets:/opt/data/assets" ];
