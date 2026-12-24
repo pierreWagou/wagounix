@@ -73,6 +73,11 @@ in
         sopsFile = ./secrets.yaml;
         mode = "0400";
       };
+
+      penpot-smtp-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
     };
 
     templates = {
@@ -82,6 +87,7 @@ in
           PENPOT_DATABASE_PASSWORD=${config.sops.placeholder.penpot-postgres-password}
           POSTGRES_PASSWORD=${config.sops.placeholder.penpot-postgres-password}
           PENPOT_OIDC_CLIENT_SECRET=${config.sops.placeholder.penpot-oidc-client-secret}
+          PENPOT_SMTP_PASSWORD=${config.sops.placeholder.penpot-smtp-password}
         '';
       };
     };
@@ -120,6 +126,13 @@ in
           PENPOT_OIDC_TOKEN_URI = "https://auth.${host.domain}/application/o/token/";
           PENPOT_OIDC_USER_URI = "https://auth.${host.domain}/application/o/userinfo/";
           PENPOT_OIDC_JWKS_URI = "https://auth.${host.domain}/application/o/penpot/jwks/";
+          # Outbound mail (invites) via self-hosted Stalwart (465 = implicit TLS).
+          PENPOT_SMTP_HOST = "mail.${host.domain}";
+          PENPOT_SMTP_PORT = "465";
+          PENPOT_SMTP_SSL = "true";
+          PENPOT_SMTP_USERNAME = "pantone@${host.domain}";
+          PENPOT_SMTP_DEFAULT_FROM = "pantone@${host.domain}";
+          PENPOT_SMTP_DEFAULT_REPLY_TO = "pantone@${host.domain}";
         };
         environmentFiles = [ penpotEnv ];
       };
