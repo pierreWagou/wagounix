@@ -123,6 +123,11 @@ let
   dumpScript = pkgs.writeShellScript "zerobyte-dump" ''
     set -euo pipefail
     export PATH="/run/current-system/sw/bin:$PATH"
+    # adnanh/webhook answers 200 on trigger mismatch (no-op), so re-verify the
+    # header secret here: a mismatch must fail the hook (500) and abort the job,
+    # never silently skip the dumps.
+    expected="$(grep '^ZEROBYTE_HOOK_SECRET=' /run/secrets/rendered/webhook.env | cut -d= -f2-)"
+    [ -n "''${1:-}" ] && [ "$1" = "$expected" ] || { echo "hook secret mismatch" >&2; exit 1; }
     STAGING=/var/backup/staging/dumps
     rm -rf "$STAGING"
     mkdir -p "$STAGING"
@@ -245,7 +250,8 @@ in
         "id": "zerobyte-dump",
         "execute-command": "/run/wrappers/bin/sudo",
         "pass-arguments-to-command": [
-          { "source": "string", "name": "${dumpScript}" }
+          { "source": "string", "name": "${dumpScript}" },
+          { "source": "header", "name": "X-Zerobyte-Hook-Secret" }
         ],
         "include-command-output-in-response": true,
         "trigger-rule": {
