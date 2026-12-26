@@ -11,11 +11,19 @@
         sopsFile = ./secrets.yaml;
         mode = "0400";
       };
+
+      zerobyte-hook-secret = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
     };
 
     templates = {
       "webhook.env" = {
-        content = "WEBHOOK_SECRET=${config.sops.placeholder.github-webhook-secret}\n";
+        content = ''
+          WEBHOOK_SECRET=${config.sops.placeholder.github-webhook-secret}
+          ZEROBYTE_HOOK_SECRET=${config.sops.placeholder.zerobyte-hook-secret}
+        '';
       };
     };
   };

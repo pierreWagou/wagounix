@@ -1,7 +1,186 @@
-{ config, host, ... }:
+{
+  config,
+  host,
+  pkgs,
+  ...
+}:
 
 let
   ws = import ../lib/web-service.nix { inherit config host; };
+
+  organizationId = "01a2b47e-f12d-7546-9ef1-43e3c7b61987";
+
+  volume = id: path: {
+    inherit id path organizationId;
+    name = id;
+    backend = "directory";
+    autoRemount = true;
+    config = {
+      backend = "directory";
+      inherit path;
+    };
+  };
+
+  provisioning = pkgs.writeText "zerobyte-provisioning.json" (
+    builtins.toJSON {
+      version = 1;
+      repositories = [
+        {
+          id = "wagou-prime-local";
+          inherit organizationId;
+          name = "wagou-prime-local";
+          backend = "local";
+          compressionMode = "auto";
+          config = {
+            backend = "local";
+            path = "/var/lib/zerobyte/repositories/wagou-prime";
+            isExistingRepository = false;
+            customPassword = "env://ZEROBYTE_REPO_PASSWORD";
+          };
+        }
+      ];
+      volumes = map (v: volume v.id v.path) [
+        {
+          id = "db-dumps";
+          path = "/var/backup/staging";
+        }
+        {
+          id = "immich";
+          path = "/var/lib/immich";
+        }
+        {
+          id = "seafile";
+          path = "/var/lib/seafile";
+        }
+        {
+          id = "seadoc";
+          path = "/var/lib/seadoc";
+        }
+        {
+          # Only assets: penpot/postgres holds the live PG data dir, covered by pg_dump.
+          id = "penpot-assets";
+          path = "/var/lib/penpot/assets";
+        }
+        {
+          id = "zulip";
+          path = "/var/lib/zulip";
+        }
+        {
+          id = "home-assistant";
+          path = "/var/lib/home-assistant";
+        }
+        {
+          id = "adguardhome";
+          path = "/var/lib/adguardhome";
+        }
+        {
+          id = "vaultwarden";
+          path = "/var/lib/vaultwarden";
+        }
+        {
+          id = "kitchenowl";
+          path = "/var/lib/kitchenowl";
+        }
+        {
+          id = "omnigent";
+          path = "/var/lib/omnigent";
+        }
+        {
+          id = "pelican";
+          path = "/var/lib/pelican";
+        }
+        {
+          id = "jellyfin";
+          path = "/var/lib/jellyfin";
+        }
+        {
+          id = "onlyoffice";
+          path = "/var/lib/onlyoffice";
+        }
+        {
+          id = "authentik";
+          path = "/var/lib/authentik";
+        }
+        {
+          id = "mosquitto";
+          path = "/var/lib/mosquitto";
+        }
+        {
+          id = "creneau";
+          path = "/var/lib/creneau";
+        }
+        {
+          id = "stalwart-v1";
+          path = "/var/lib/stalwart-v1";
+        }
+      ];
+    }
+  );
+
+  # Pre-backup hook: dump every database into the staging dir shared with the
+  # Zerobyte container. Any failure exits non-zero, the webhook answers error,
+  # and Zerobyte aborts the job before Restic runs (no half-consistent snapshot).
+  dumpScript = pkgs.writeShellScript "zerobyte-dump" ''
+    set -euo pipefail
+    export PATH="/run/current-system/sw/bin:$PATH"
+    STAGING=/var/backup/staging/dumps
+    rm -rf "$STAGING"
+    mkdir -p "$STAGING"
+    chmod 700 "$STAGING"
+
+    dump_pg() {
+      name="$1"
+      ctr="$2"
+      echo "pg_dump $name ($ctr)"
+      podman exec "$ctr" sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
+        > "$STAGING/$name.dump.partial"
+      mv "$STAGING/$name.dump.partial" "$STAGING/$name.dump"
+    }
+
+    dump_pg authentik authentik-postgres
+    dump_pg immich immich-postgres
+    dump_pg firecrawl firecrawl-postgres
+    dump_pg omnigent omnigent-postgres
+    dump_pg penpot penpot-postgres
+    dump_pg zulip zulip-postgres
+
+    echo "pg_dump dokploy (docker)"
+    cid="$(docker ps -q -f name=dokploy-postgres | head -n1)"
+    [ -n "$cid" ] || { echo "dokploy-postgres container not found" >&2; exit 1; }
+    docker exec "$cid" sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
+      > "$STAGING/dokploy.dump.partial"
+    mv "$STAGING/dokploy.dump.partial" "$STAGING/dokploy.dump"
+
+    echo "mariadb-dump seafile"
+    podman exec seafile-db sh -c 'mariadb-dump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --all-databases --routines --events' \
+      > "$STAGING/seafile.sql.partial"
+    mv "$STAGING/seafile.sql.partial" "$STAGING/seafile.sql"
+
+    dump_sqlite() {
+      name="$1"
+      src="$2"
+      [ -f "$src" ] || { echo "missing sqlite source $src" >&2; exit 1; }
+      echo "sqlite $name ($src)"
+      ${pkgs.sqlite}/bin/sqlite3 "$src" ".backup $STAGING/$name.sqlite.partial"
+      mv "$STAGING/$name.sqlite.partial" "$STAGING/$name.sqlite"
+    }
+
+    dump_sqlite vaultwarden /var/lib/vaultwarden/db.sqlite3
+    dump_sqlite kitchenowl /var/lib/kitchenowl/database.db
+    dump_sqlite home-assistant /var/lib/home-assistant/home-assistant_v2.db
+    dump_sqlite ha-zigbee /var/lib/home-assistant/zigbee.db
+    dump_sqlite creneau /var/lib/creneau/creneau.db
+
+    sync
+    du -sh "$STAGING"
+  '';
+
+  # Post-backup hook: plaintext dumps must not outlive the run.
+  cleanupScript = pkgs.writeShellScript "zerobyte-cleanup" ''
+    rm -rf /var/backup/staging/dumps
+    exit 0
+  '';
+
   svc = ws.mkWebService {
     name = "zerobyte";
     subdomain = "backup";
@@ -15,8 +194,11 @@ let
       TRUSTED_ORIGINS = "https://auth.${host.domain}";
       TZ = host.timezone;
       RESTIC_HOSTNAME = host.hostname;
-      # Pre-backup dump webhooks (Phase E) can exceed the 60s default.
+      # Pre-backup dump webhooks can exceed the 60s default.
       WEBHOOK_TIMEOUT = "600";
+      # Existing adnanh/webhook service on the LAN IP (reachable from the proxy network).
+      WEBHOOK_ALLOWED_ORIGINS = "http://${host.serverIP}:${toString host.ports.webhook}";
+      PROVISIONING_PATH = "/config/provisioning.json";
     };
     # /var/lib is the backup-source tree (identical host/container paths so
     # snapshot paths match the host); own state stays writable via the
@@ -25,6 +207,7 @@ let
       "/var/lib:/var/lib:ro"
       "/var/lib/zerobyte:/var/lib/zerobyte"
       "/var/backup/staging:/var/backup/staging"
+      "${provisioning}:/config/provisioning.json:ro"
     ];
     environmentFiles = [ config.sops.templates."zerobyte.env".path ];
     dataDirs = [ "/var/lib/zerobyte" ];
@@ -32,19 +215,83 @@ let
 in
 {
   sops = {
-    secrets.zerobyte-app-secret = {
-      sopsFile = ./secrets.yaml;
-      mode = "0400";
+    secrets = {
+      zerobyte-app-secret = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
+
+      zerobyte-repo-password = {
+        sopsFile = ./secrets.yaml;
+        mode = "0400";
+      };
     };
 
     templates."zerobyte.env" = {
       content = ''
         APP_SECRET=${config.sops.placeholder.zerobyte-app-secret}
+        ZEROBYTE_REPO_PASSWORD=${config.sops.placeholder.zerobyte-repo-password}
       '';
     };
   };
 
   virtualisation.quadlet.containers.zerobyte.containerConfig = svc.containerConfig;
+
+  # Dump/cleanup hooks on the shared webhook service, fired by Zerobyte
+  # backup jobs (secret header checked by the trigger rule).
+  services.webhook.hooksTemplated = {
+    zerobyte-dump = ''
+      {
+        "id": "zerobyte-dump",
+        "execute-command": "/run/wrappers/bin/sudo",
+        "pass-arguments-to-command": [
+          { "source": "string", "name": "${dumpScript}" }
+        ],
+        "include-command-output-in-response": true,
+        "trigger-rule": {
+          "match": {
+            "type": "value",
+            "value": "{{ getenv \"ZEROBYTE_HOOK_SECRET\" }}",
+            "parameter": { "source": "header", "name": "X-Zerobyte-Hook-Secret" }
+          }
+        }
+      }
+    '';
+
+    zerobyte-cleanup = ''
+      {
+        "id": "zerobyte-cleanup",
+        "execute-command": "/run/wrappers/bin/sudo",
+        "pass-arguments-to-command": [
+          { "source": "string", "name": "${cleanupScript}" }
+        ],
+        "include-command-output-in-response": true,
+        "trigger-rule": {
+          "match": {
+            "type": "value",
+            "value": "{{ getenv \"ZEROBYTE_HOOK_SECRET\" }}",
+            "parameter": { "source": "header", "name": "X-Zerobyte-Hook-Secret" }
+          }
+        }
+      }
+    '';
+  };
+
+  security.sudo.extraRules = [
+    {
+      users = [ "webhook" ];
+      commands = [
+        {
+          command = "${dumpScript}";
+          options = [ "NOPASSWD" ];
+        }
+        {
+          command = "${cleanupScript}";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
 
   systemd.tmpfiles.rules = svc.tmpfilesRules ++ [
     "d /var/backup/staging 0700 root root -"
