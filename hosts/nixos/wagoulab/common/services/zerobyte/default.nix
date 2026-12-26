@@ -127,6 +127,54 @@ let
     }
   );
 
+  # Excludes for the monolithic /var/lib hourly volume, passed to restic via
+  # --exclude-file (see WEBHOOK_ALLOWED_ORIGINS note in the job config).
+  # Absolute container paths; grouped as: container/docker storage, Zerobyte
+  # itself, live DB dirs + sqlite files (covered by dumps in backup-staging),
+  # rebuildable caches/queues, nightly-only trees (stalwart-v1, pelican volumes).
+  excludesFile = pkgs.writeText "zerobyte-excludes.txt" (
+    builtins.concatStringsSep "\n" [
+      "/var/lib/containers/**"
+      "/var/lib/docker/**"
+      "/var/lib/zerobyte/**"
+      "/var/lib/immich-ml-cache/**"
+      "/var/lib/authentik-postgres/**"
+      "/var/lib/immich-postgres/**"
+      "/var/lib/firecrawl-postgres/**"
+      "/var/lib/omnigent-postgres/**"
+      "/var/lib/zulip-postgres/**"
+      "/var/lib/seafile-mysql/**"
+      "/var/lib/penpot/postgres/**"
+      "/var/lib/stalwart-v1/**"
+      "/var/lib/pelican/volumes/**"
+      "/var/lib/stalwart-logs/**"
+      "/var/lib/jitsi-storage-jibri/**"
+      "/var/lib/immich-redis/**"
+      "/var/lib/seafile-redis/**"
+      "/var/lib/penpot-valkey/**"
+      "/var/lib/zulip-redis/**"
+      "/var/lib/zulip-rabbitmq/**"
+      "/var/lib/zulip-memcached/**"
+      "/var/lib/firecrawl-redis/**"
+      "/var/lib/firecrawl-rabbitmq/**"
+      "/var/lib/authentik-redis/**"
+      "/var/lib/vaultwarden/db.sqlite3"
+      "/var/lib/vaultwarden/db.sqlite3-wal"
+      "/var/lib/vaultwarden/db.sqlite3-shm"
+      "/var/lib/kitchenowl/database.db"
+      "/var/lib/home-assistant/home-assistant_v2.db"
+      "/var/lib/home-assistant/home-assistant_v2.db-wal"
+      "/var/lib/home-assistant/home-assistant_v2.db-shm"
+      "/var/lib/home-assistant/zigbee.db"
+      "/var/lib/home-assistant/zigbee.db-wal"
+      "/var/lib/home-assistant/zigbee.db-shm"
+      "/var/lib/creneau/creneau.db"
+      "/var/lib/creneau/creneau.db-wal"
+      "/var/lib/creneau/creneau.db-shm"
+    ]
+    + "\n"
+  );
+
   # Pre-backup hook: dump every database into the staging dir shared with the
   # Zerobyte container. Any failure exits non-zero, the webhook answers error,
   # and Zerobyte aborts the job before Restic runs (no half-consistent snapshot).
@@ -226,6 +274,7 @@ let
       # snapshot includes the dumps in the same consistent snapshot.
       "/var/backup/staging:/var/lib/backup-staging"
       "${provisioning}:/config/provisioning.json:ro"
+      "${excludesFile}:/config/excludes.txt:ro"
     ];
     environmentFiles = [ config.sops.templates."zerobyte.env".path ];
     dataDirs = [ "/var/lib/zerobyte" ];
