@@ -125,6 +125,12 @@
       "matchPackagePatterns": ["firecrawl/"],
       "groupName": "firecrawl",
       "automerge": false
+    },
+    {
+      "description": "Zerobyte updates require manual review (0.x releases may break backup configuration)",
+      "matchPackagePatterns": ["nicotsx/zerobyte"],
+      "groupName": "zerobyte",
+      "automerge": false
     }
   ]
 }

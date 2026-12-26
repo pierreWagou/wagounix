@@ -57,6 +57,7 @@ rec {
     "nightcall"
     "play"
     "node"
+    "backup"
   ];
 
   # As above, additionally forwarded to Dokploy.

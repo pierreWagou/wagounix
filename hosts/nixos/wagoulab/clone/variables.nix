@@ -56,6 +56,7 @@ rec {
     "nightcall"
     "play"
     "node"
+    "backup"
   ];
 
   appTunnelSubdomains = [

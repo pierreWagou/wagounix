@@ -32,5 +32,6 @@ _: {
     ./zulip
     ./jitsi
     ./pelican
+    ./zerobyte
   ];
 }
