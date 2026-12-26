@@ -253,14 +253,7 @@ in
           { "source": "string", "name": "${dumpScript}" },
           { "source": "header", "name": "X-Zerobyte-Hook-Secret" }
         ],
-        "include-command-output-in-response": true,
-        "trigger-rule": {
-          "match": {
-            "type": "value",
-            "value": "{{ getenv "ZEROBYTE_HOOK_SECRET" }}",
-            "parameter": { "source": "header", "name": "X-Zerobyte-Hook-Secret" }
-          }
-        }
+        "include-command-output-in-response": true
       }
     '';
 
