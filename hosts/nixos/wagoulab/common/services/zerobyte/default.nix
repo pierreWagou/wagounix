@@ -39,81 +39,91 @@ let
           };
         }
       ];
-      volumes = map (v: volume v.id v.path) [
-        {
-          id = "db-dumps";
-          path = "/var/backup/staging";
-        }
-        {
-          id = "immich";
-          path = "/var/lib/immich";
-        }
-        {
-          id = "seafile";
-          path = "/var/lib/seafile";
-        }
-        {
-          id = "seadoc";
-          path = "/var/lib/seadoc";
-        }
-        {
-          # Only assets: penpot/postgres holds the live PG data dir, covered by pg_dump.
-          id = "penpot-assets";
-          path = "/var/lib/penpot/assets";
-        }
-        {
-          id = "zulip";
-          path = "/var/lib/zulip";
-        }
-        {
-          id = "home-assistant";
-          path = "/var/lib/home-assistant";
-        }
-        {
-          id = "adguardhome";
-          path = "/var/lib/adguardhome";
-        }
-        {
-          id = "vaultwarden";
-          path = "/var/lib/vaultwarden";
-        }
-        {
-          id = "kitchenowl";
-          path = "/var/lib/kitchenowl";
-        }
-        {
-          id = "omnigent";
-          path = "/var/lib/omnigent";
-        }
-        {
-          id = "pelican";
-          path = "/var/lib/pelican";
-        }
-        {
-          id = "jellyfin";
-          path = "/var/lib/jellyfin";
-        }
-        {
-          id = "onlyoffice";
-          path = "/var/lib/onlyoffice";
-        }
-        {
-          id = "authentik";
-          path = "/var/lib/authentik";
-        }
-        {
-          id = "mosquitto";
-          path = "/var/lib/mosquitto";
-        }
-        {
-          id = "creneau";
-          path = "/var/lib/creneau";
-        }
-        {
-          id = "stalwart-v1";
-          path = "/var/lib/stalwart-v1";
-        }
-      ];
+      # One hourly volume rooted at /var/lib: dumps (staged nested at
+      # /var/lib/backup-staging) and service files land in a single consistent
+      # snapshot; live DB dirs/caches are excluded per-job in Zerobyte.
+      # pelican/stalwart-v1 stay separate for their nightly stopped jobs.
+      volumes =
+        map (v: volume v.id v.path) [
+          {
+            id = "wagou-prime";
+            path = "/var/lib";
+          }
+          {
+            id = "pelican";
+            path = "/var/lib/pelican";
+          }
+          {
+            id = "stalwart-v1";
+            path = "/var/lib/stalwart-v1";
+          }
+        ]
+        ++ map (v: (volume v.id v.path) // { delete = true; }) [
+          {
+            id = "db-dumps";
+            path = "/var/backup/staging";
+          }
+          {
+            id = "immich";
+            path = "/var/lib/immich";
+          }
+          {
+            id = "seafile";
+            path = "/var/lib/seafile";
+          }
+          {
+            id = "seadoc";
+            path = "/var/lib/seadoc";
+          }
+          {
+            id = "penpot-assets";
+            path = "/var/lib/penpot/assets";
+          }
+          {
+            id = "zulip";
+            path = "/var/lib/zulip";
+          }
+          {
+            id = "home-assistant";
+            path = "/var/lib/home-assistant";
+          }
+          {
+            id = "adguardhome";
+            path = "/var/lib/adguardhome";
+          }
+          {
+            id = "vaultwarden";
+            path = "/var/lib/vaultwarden";
+          }
+          {
+            id = "kitchenowl";
+            path = "/var/lib/kitchenowl";
+          }
+          {
+            id = "omnigent";
+            path = "/var/lib/omnigent";
+          }
+          {
+            id = "jellyfin";
+            path = "/var/lib/jellyfin";
+          }
+          {
+            id = "onlyoffice";
+            path = "/var/lib/onlyoffice";
+          }
+          {
+            id = "authentik";
+            path = "/var/lib/authentik";
+          }
+          {
+            id = "mosquitto";
+            path = "/var/lib/mosquitto";
+          }
+          {
+            id = "creneau";
+            path = "/var/lib/creneau";
+          }
+        ];
     }
   );
 
@@ -212,6 +222,9 @@ let
       "/var/lib:/var/lib:ro"
       "/var/lib/zerobyte:/var/lib/zerobyte"
       "/var/backup/staging:/var/backup/staging"
+      # Same staging dir nested under /var/lib so the wagou-prime volume
+      # snapshot includes the dumps in the same consistent snapshot.
+      "/var/backup/staging:/var/lib/backup-staging"
       "${provisioning}:/config/provisioning.json:ro"
     ];
     environmentFiles = [ config.sops.templates."zerobyte.env".path ];
