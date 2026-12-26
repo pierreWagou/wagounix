@@ -11,6 +11,8 @@ let
       BASE_URL = "https://backup.${host.domain}";
       # Traefik terminates TLS and forwards to the container over HTTP.
       TRUST_PROXY = "true";
+      # Authentik origin, required for Zerobyte to trust OIDC discovery/token fetching.
+      TRUSTED_ORIGINS = "https://auth.${host.domain}";
       TZ = host.timezone;
       RESTIC_HOSTNAME = host.hostname;
       # Pre-backup dump webhooks (Phase E) can exceed the 60s default.
