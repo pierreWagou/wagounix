@@ -7,7 +7,7 @@ src = "src"
 [output.html]
 git-repository-url = "https://github.com/pierreWagou/wagounix"
 edit-url-template = "https://github.com/pierreWagou/wagounix/edit/main/docs/src/{path}"
-default-theme = "light"
-preferred-dark-theme = "navy"
-additional-css = ["catppuccin.css"]
+theme = "theme"
+default-theme = "catppuccin"
+preferred-dark-theme = "catppuccin"
 additional-js = ["mermaid-init.js"]

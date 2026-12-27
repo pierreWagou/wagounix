@@ -40,5 +40,11 @@ mise exec -- mdbook serve docs    # local preview with reload
 ```
 
 Book config is `docs/book.toml`; navigation is `docs/src/SUMMARY.md`. Mermaid
-blocks render client-side (see `docs/mermaid-init.js`). Theme is Catppuccin
-(Latte light / Mocha dark) via CSS-variable overrides in `docs/catppuccin.css`.
+blocks render client-side (see `docs/mermaid-init.js`).
+
+Theme is a single fixed **Catppuccin (Mocha)** mdBook theme — no theme
+picker. It lives in `docs/theme/` (`index.hbs`, `book.js`,
+`css/variables.css`), vendored from the mdBook 0.5.4 builtin theme with the
+picker removed, the theme forced to `.catppuccin`, and Mocha variables
+applied. On an mdBook upgrade, re-dump the builtin theme
+(`mdbook init --theme` in a scratch book) and reapply those three edits.
