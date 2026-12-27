@@ -1,4 +1,8 @@
-# Failover Procedure
+---
+title: "Failover"
+weight: 30
+aliases: ["/wagoulab/failover.html"]
+---
 
 ## When primary dies (RTO: ~10-15 min once clone mirror exists; RPO: 24h files / 1h DB dumps)
 
@@ -63,7 +67,7 @@ The homeserver uses a **two-tier deployment model**:
 
 Canonical tiers (service -> Traefik -> Podman, app -> Dokploy Traefik
 :9080, dnsOnly -> direct host ports) are documented in
-`docs/src/wagoulab/topology.md`. Both subdomain lists are
+`docs/content/wagoulab/topology.md`. Both subdomain lists are
 defined per machine in `hosts/nixos/wagoulab/{prime,clone}/variables.nix`
 (keep them mirrored) and automatically wire up: Cloudflare Tunnel ingress
 rule, AdGuard Home DNS rewrite, and the NixOS Traefik router.
@@ -78,4 +82,3 @@ Tailscale runs as a native NixOS service (not a container) and acts as a subnet 
 
 IMPORTANT: AdGuard Home DNS rewrites for `*.wagou.fr` point to the local IP so LAN devices bypass Cloudflare and connect directly to Traefik HTTPS.
 IMPORTANT: AdGuard Home DNS is published on specific IPs (`192.168.68.66`, Tailscale IP, `127.0.0.1`) on port 53, mapped to container port 5353. This avoids conflicts with Podman's aardvark-dns which binds port 53 on bridge gateway IPs. The firewall restricts access to known interfaces only.
-

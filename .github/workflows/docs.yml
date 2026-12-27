@@ -28,15 +28,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: jdx/mise-action@v2
         with:
           install: true
-      - name: Build mdBook
-        run: mise exec -- mdbook build docs
+      - name: Build Hugo site
+        run: mise exec -- hugo -s docs --gc --minify
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/book
+          path: docs/public
 
   deploy:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'

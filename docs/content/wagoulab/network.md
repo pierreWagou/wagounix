@@ -1,4 +1,8 @@
-# Network & AdGuard Home
+---
+title: "Network & AdGuard Home"
+weight: 60
+aliases: ["/wagoulab/network.html"]
+---
 
 Canonical topology (diagram, DNS flows, routing tiers, ports, manual console state): [Topology](topology.md).
 
@@ -31,4 +35,3 @@ Runs as a Podman container with a seed config. The declarative config from Nix i
 | Malicious URL Blocklist | `https://adguardteam.github.io/HostlistsRegistry/assets/filter_11.txt` |
 | OISD Big | `https://big.oisd.nl` |
 | Liste FR - French ads | `https://adguardteam.github.io/HostlistsRegistry/assets/filter_16.txt` |
-

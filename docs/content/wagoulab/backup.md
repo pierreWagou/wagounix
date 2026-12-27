@@ -1,4 +1,8 @@
-# Backup Strategy (Zerobyte + Restic)
+---
+title: "Backup — Zerobyte + Restic"
+weight: 40
+aliases: ["/wagoulab/backup.html"]
+---
 
 **Status (2026-12-27): LIVE on prime, local repo only.** UI: `https://backup.wagou.fr` (Authentik SSO — provider ID must be exactly `authentik`, app slug `zerobyte`; keep the local break-glass admin + download its recovery key to a password manager). Service: `common/services/zerobyte/` (quadlet via `mkWebService`, pinned image `ghcr.io/nicotsx/zerobyte:v0.47.1`, Renovate manual-review). Repo `wagou-prime-local` at `/var/lib/zerobyte/repositories/wagou-prime`. **Clone mirror NOT built** — clone is offline at parents' home; until an append-only `rest-server` mirror exists on clone, backups protect against mistakes/corruption on prime, not host/disk loss.
 
@@ -45,4 +49,3 @@ Targeted restores only — **never `restic restore latest --target /`**. Via UI 
 - Cleanup hooks **must** be raw template strings with unescaped `{{ getenv "..." }}` (like the rebuild/renovate hooks). `builtins.toJSON` escapes the quotes → Go template parse error (`unexpected "\\"`) → hooks silently 404 while dump hooks (no template vars) load fine.
 - Push-triggered `nixos-upgrade` on prime can race a manual `nixos-rebuild` (transient-unit error, webhook briefly down). After any switch, verify `readlink /run/current-system`.
 - Parallel 03:00 batch measured (incremental): peak ~77% CPU for ~2s on 16 cores, +0.6 GB RAM, loadavg 0.85→1.40 — comfortable. First/post-change runs will be heavier.
-

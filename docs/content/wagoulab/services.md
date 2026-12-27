@@ -1,4 +1,8 @@
-# Services
+---
+title: "Services"
+weight: 20
+aliases: ["/wagoulab/services.html"]
+---
 
 Single canonical inventory for wagoulab. When adding or removing a service, update this
 page in the same commit (see [Adding services & apps](adding-services.md)) — do not copy
@@ -125,4 +129,3 @@ Routing is determined by `Host()` rules matching the subdomain:
 | `creneau-preview.wagou.fr` | Dokploy app | 3000 | Forwarded to Dokploy Traefik at 127.0.0.1:9080 |
 
 Canonical routing tiers and subdomain lists: [Topology](topology.md) → HTTP routing tiers; the lists themselves live in `prime/variables.nix` / `clone/variables.nix` (mirrored) — this table is a convenience copy, update it from code when adding a service.
-

@@ -1,4 +1,8 @@
-# Wagoulab
+---
+title: "Wagoulab"
+weight: 10
+aliases: ["/wagoulab/index.html"]
+---
 
 NixOS homeserver running self-hosted services with network-wide ad blocking, secure remote access, and warm standby failover.
 

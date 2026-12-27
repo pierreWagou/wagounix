@@ -16,13 +16,13 @@ Domain: `wagou.fr` (registered at OVH, DNS managed by Cloudflare)
 
 Both machines share `wagoulab/common/` (services + shared secrets) via the wagounix flake — prime and clone differ only in their `hosts/nixos/wagoulab/{prime,clone}/` layer (`variables.nix`, `hardware.nix`). The clone disables all quadlet containers by default (`clone/services-disabled.nix`) and sits idle until failover.
 
-> **Canonical network topology:** diagram, DNS flows, routing tiers, ports, and manual Tailscale/Cloudflare/Deco state live in `docs/src/wagoulab/topology.md`. Link there; do not duplicate topology facts in this skill.
+> **Canonical network topology:** diagram, DNS flows, routing tiers, ports, and manual Tailscale/Cloudflare/Deco state live in `docs/content/wagoulab/topology.md`. Link there; do not duplicate topology facts in this skill.
 
 ## Primary/Backup Architecture
 
 Canonical diagram and current status (prime active, clone standby offline,
 each behind its own Cloudflare tunnel):
-`docs/src/wagoulab/topology.md`.
+`docs/content/wagoulab/topology.md`.
 
 
 ### How it works
@@ -40,7 +40,7 @@ each behind its own Cloudflare tunnel):
 
 DNS CNAME records point to whichever tunnel is active. Re-verified 2026-12-27: wagou-prime is active (SSH: `traefik`/`cloudflared`/`adguard`/`zerobyte` active on prime; clone offline, Tailscale last seen ~106d earlier) — see TOPOLOGY.md for current status.
 
-IMPORTANT: `cloudflared tunnel route dns` creates individual CNAME records per hostname, not wildcards. A wildcard `*.wagou.fr` CNAME exists but specific records take precedence. During failover, update all individual CNAMEs using the single canonical loop in [docs/src/wagoulab/failover.md](../../../docs/src/wagoulab/failover.md) step 2 — it derives the subdomain list from `variables.nix`; never hand-list subdomains (a hand-list here previously missed `apps channel nightcall play node backup`).
+IMPORTANT: `cloudflared tunnel route dns` creates individual CNAME records per hostname, not wildcards. A wildcard `*.wagou.fr` CNAME exists but specific records take precedence. During failover, update all individual CNAMEs using the single canonical loop in [docs/content/wagoulab/failover.md](../../../docs/content/wagoulab/failover.md) step 2 — it derives the subdomain list from `variables.nix`; never hand-list subdomains (a hand-list here previously missed `apps channel nightcall play node backup`).
 
 ### Variables that differ between machines
 
@@ -55,7 +55,7 @@ Defined in `hosts/nixos/wagoulab/prime/variables.nix` and `hosts/nixos/wagoulab/
 
 ## Backup Strategy
 
-Canonical doc: [docs/src/wagoulab/backup.md](../../../docs/src/wagoulab/backup.md) — jobs/retention, dump-hook contract, restore drill, gotchas.
+Canonical doc: [docs/content/wagoulab/backup.md](../../../docs/content/wagoulab/backup.md) — jobs/retention, dump-hook contract, restore drill, gotchas.
 
 Agent-critical reminders (details in the doc):
 - LIVE on prime since 2026-12-27, **local repo only** — clone mirror not built (clone offline); protects against mistakes/corruption, not host loss.
@@ -64,11 +64,11 @@ Agent-critical reminders (details in the doc):
 
 ## Failover Procedure
 
-Canonical doc: [docs/src/wagoulab/failover.md](../../../docs/src/wagoulab/failover.md) — restore order, the canonical `cloudflared tunnel route dns` loop (subdomains derived from `variables.nix`; never hand-list), direct A/MX switches, failback, port forwarding, Services-vs-Apps model and routing tiers.
+Canonical doc: [docs/content/wagoulab/failover.md](../../../docs/content/wagoulab/failover.md) — restore order, the canonical `cloudflared tunnel route dns` loop (subdomains derived from `variables.nix`; never hand-list), direct A/MX switches, failback, port forwarding, Services-vs-Apps model and routing tiers.
 
 ## Current services
 
-Canonical inventory (services, ports, URLs, Dokploy apps, service modules, Traefik routing): [docs/src/wagoulab/services.md](../../../docs/src/wagoulab/services.md). Do not copy those tables here — update that page in the same commit as a service change (checklist in [adding-services.md](../../../docs/src/wagoulab/adding-services.md)).
+Canonical inventory (services, ports, URLs, Dokploy apps, service modules, Traefik routing): [docs/content/wagoulab/services.md](../../../docs/content/wagoulab/services.md). Do not copy those tables here — update that page in the same commit as a service change (checklist in [adding-services.md](../../../docs/content/wagoulab/adding-services.md)).
 
 ### Platform-level NixOS config: `hosts/nixos/`
 
@@ -108,25 +108,25 @@ Canonical inventory (services, ports, URLs, Dokploy apps, service modules, Traef
 
 ## Secrets management (sops-nix)
 
-Canonical doc: [docs/src/wagoulab/secrets.md](../../../docs/src/wagoulab/secrets.md) — locations, names-only listing command (never inventory keys here), encryption keys, editing/adding secrets, recovery.
+Canonical doc: [docs/content/wagoulab/secrets.md](../../../docs/content/wagoulab/secrets.md) — locations, names-only listing command (never inventory keys here), encryption keys, editing/adding secrets, recovery.
 
 Shared (`common/secrets.yaml`, declared in `common/services/secrets.nix`): `cloudflare-dns-token`, `wagou-password-hash`, `root-password-hash`, `rbw-master-password`. Everything else is per-service in `common/services/<name>/secrets.yaml` with `sopsFile = ./secrets.yaml`.
 
 ## Network & routing
 
-Canonical docs: [topology.md](../../../docs/src/wagoulab/topology.md) (network/DNS/routing tiers/ports/manual state), [network.md](../../../docs/src/wagoulab/network.md) (AdGuard/Home Assistant wiring notes), [services.md](../../../docs/src/wagoulab/services.md) → Traefik routing. Link there; do not duplicate topology facts here.
+Canonical docs: [topology.md](../../../docs/content/wagoulab/topology.md) (network/DNS/routing tiers/ports/manual state), [network.md](../../../docs/content/wagoulab/network.md) (AdGuard/Home Assistant wiring notes), [services.md](../../../docs/content/wagoulab/services.md) → Traefik routing. Link there; do not duplicate topology facts here.
 
 ## Adding services & apps
 
-Canonical doc: [adding-services.md](../../../docs/src/wagoulab/adding-services.md) — Dokploy apps (preview/prod, GHCR, bind mounts) and the NixOS-service walkthrough (`mkWebService`, import, subdomain in both `variables.nix`, secrets, Cloudflare DNS route, deploy both machines).
+Canonical doc: [adding-services.md](../../../docs/content/wagoulab/adding-services.md) — Dokploy apps (preview/prod, GHCR, bind mounts) and the NixOS-service walkthrough (`mkWebService`, import, subdomain in both `variables.nix`, secrets, Cloudflare DNS route, deploy both machines).
 
 ## SSH access
 
-Canonical client config (both hosts): [docs/src/wagoulab/index.md](../../../docs/src/wagoulab/index.md) → "SSH access". SSH is key-only, no passwords/root. Do not duplicate the snippet here.
+Canonical client config (both hosts): [docs/content/wagoulab/index.md](../../../docs/content/wagoulab/index.md) → "SSH access". SSH is key-only, no passwords/root. Do not duplicate the snippet here.
 
 ## Troubleshooting
 
-Canonical doc: [docs/src/wagoulab/troubleshooting.md](../../../docs/src/wagoulab/troubleshooting.md). Do not duplicate steps here.
+Canonical doc: [docs/content/wagoulab/troubleshooting.md](../../../docs/content/wagoulab/troubleshooting.md). Do not duplicate steps here.
 
 ## Key commands
 
@@ -144,7 +144,7 @@ Canonical doc: [docs/src/wagoulab/troubleshooting.md](../../../docs/src/wagoulab
 | Test build | `nix eval .#nixosConfigurations.wagou-prime.config.system.build.toplevel.drvPath` |
 | List backup snapshots | Zerobyte UI (`backup.wagou.fr`) or `GET /api/v1/repositories/<shortId>/snapshots` — direct restic CLI cannot unlock the repo (see Backup Strategy) |
 | Restore from backup | Zerobyte snapshot restore of the service volume + paired `.zerobyte-dump` (see Backup Strategy) — never `restore latest --target /` |
-| Switch DNS to backup / primary | Canonical `cloudflared tunnel route dns` loop (subdomains derived from `variables.nix`) in [docs/src/wagoulab/failover.md](../../../docs/src/wagoulab/failover.md) step 2 — use `wagou-clone` or `wagou-prime` as the tunnel argument; never hand-list subdomains |
+| Switch DNS to backup / primary | Canonical `cloudflared tunnel route dns` loop (subdomains derived from `variables.nix`) in [docs/content/wagoulab/failover.md](../../../docs/content/wagoulab/failover.md) step 2 — use `wagou-clone` or `wagou-prime` as the tunnel argument; never hand-list subdomains |
 
 ## Important rules
 

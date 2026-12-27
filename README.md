@@ -22,16 +22,16 @@ overrides:
 
 ## Documentation
 
-Full documentation is an [mdBook](https://rust-lang.github.io/mdBook/) built
-from [`docs/src/`](https://github.com/pierreWagou/wagounix/tree/main/docs/src)
-and published to GitHub Pages on push to `main`. This README is included as
-the book's homepage (`docs/src/index.md`), so this file is the single source
+Full documentation is a [Hugo](https://gohugo.io/) site (Hextra theme) built
+from [`docs/content/`](https://github.com/pierreWagou/wagounix/tree/main/docs/content)
+and published to GitHub Pages on push to `main`. This README is mounted as
+the site's homepage (`docs/hugo.toml`), so this file is the single source
 for both places:
 
 - **Online:** <https://pierrewagou.github.io/wagounix/>
-- **Other pages:** `docs/src/` — wagoulab services, topology, failover,
+- **Other pages:** `docs/content/` — wagoulab services, topology, failover,
   backups, secrets, flake/host reference
-- **Preview locally:** `mise exec -- mdbook serve docs`
+- **Preview locally:** `mise run mprocs` (Hugo serve) or `hugo serve -s docs`
 
 Agent instructions stay in
 [`AGENTS.md`](https://github.com/pierreWagou/wagounix/blob/main/AGENTS.md) and
@@ -49,7 +49,7 @@ and link to the book instead of duplicating it.
 | Search package | `nix search nixpkgs <name>` |
 | Run all checks | `nix flake check` |
 | Enter dev shell | `nix develop` |
-| Build docs | `mise exec -- mdbook build docs` |
+| Build docs | `hugo -s docs --gc --minify` |
 
 ## Getting started
 

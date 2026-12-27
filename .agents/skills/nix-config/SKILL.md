@@ -3,13 +3,13 @@ name: nix-config
 description: Full reference for the wagounix flake — repo structure, module wiring, adding packages/hosts/settings, dev workflow, and Nix language patterns
 ---
 
-## Canonical reference (mdBook)
+## Canonical reference (Hugo site)
 
-Full reader reference moved to the mdBook — read the relevant page before non-trivial work, do not duplicate it here:
+Full reader reference moved to the Hugo site — read the relevant page before non-trivial work, do not duplicate it here:
 
-- [docs/src/nix-config.md](../../../docs/src/nix-config.md) — repository structure, flake wiring, host-variables pattern, adding packages / darwin hosts / NixOS hosts / NixOS services, macOS settings, dock, icons, Homebrew taps, development workflow.
-- [docs/src/nix-language.md](../../../docs/src/nix-language.md) — Nix language essentials and the module system.
-- Wagoulab services/runbooks: [docs/src/wagoulab/adding-services.md](../../../docs/src/wagoulab/adding-services.md) (canonical service walkthrough).
+- [docs/content/nix-config.md](../../../docs/content/nix-config.md) — repository structure, flake wiring, host-variables pattern, adding packages / darwin hosts / NixOS hosts / NixOS services, macOS settings, dock, icons, Homebrew taps, development workflow.
+- [docs/content/nix-language.md](../../../docs/content/nix-language.md) — Nix language essentials and the module system.
+- Wagoulab services/runbooks: [docs/content/wagoulab/adding-services.md](../../../docs/content/wagoulab/adding-services.md) (canonical service walkthrough).
 
 Agent essentials that must stay inline are [Key commands](#key-commands) and [Important rules](#important-rules) below.
 
@@ -38,5 +38,5 @@ Agent essentials that must stay inline are [Key commands](#key-commands) and [Im
 - macOS: Nix daemon is managed by the standard Nix installer (`nix.enable = false` in darwin config)
 - NixOS: `system.stateVersion` must match the version at install time — never change it
 - NixOS: `hardware.nix` is auto-generated per machine (`prime/`, `clone/`) — replace with real one from the server
-- NixOS services: one dir per service in `common/services/<name>/`, built with `lib/web-service.nix` — don't hand-write Traefik labels; secrets colocated (`sopsFile = ./secrets.yaml`); see [adding-services.md](../../../docs/src/wagoulab/adding-services.md) for the canonical walkthrough
+- NixOS services: one dir per service in `common/services/<name>/`, built with `lib/web-service.nix` — don't hand-write Traefik labels; secrets colocated (`sopsFile = ./secrets.yaml`); see [adding-services.md](../../../docs/content/wagoulab/adding-services.md) for the canonical walkthrough
 - Commit and push after successful rebuilds

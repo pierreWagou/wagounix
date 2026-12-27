@@ -1,6 +1,10 @@
-# Troubleshooting
+---
+title: "Troubleshooting"
+weight: 80
+aliases: ["/wagoulab/troubleshooting.html"]
+---
 
-> Canonical troubleshooting lives in this section. `docs/src/wagoulab/index.md` links here — do not duplicate steps there.
+> Canonical troubleshooting lives in this section. `docs/content/wagoulab/index.md` links here — do not duplicate steps there.
 
 ## Seafile branding/config not applied
 
@@ -45,4 +49,3 @@ If IPv6 is enabled on the Deco and the Beelink's IPv6 DNS is configured, this sh
 ## Can't decrypt sops secrets (on Mac)
 
 Ensure `~/.config/sops/age/keys.txt` exists and contains your age private key. If not, regenerate with `age-keygen -o ~/.config/sops/age/keys.txt` and update the public key in `.sops.yaml`, then re-encrypt with `sops updatekeys hosts/nixos/wagoulab/common/secrets.yaml` (or the relevant `services/<name>/secrets.yaml`).
-

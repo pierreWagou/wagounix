@@ -1,0 +1,29 @@
+baseURL = "https://pierrewagou.github.io/wagounix/"
+title = "Wagounix"
+theme = "hextra"
+defaultContentLanguage = "en"
+disableKinds = ["taxonomy", "term"]
+
+[markup.goldmark.renderer]
+unsafe = true
+
+[params.theme]
+default = "dark"
+displayToggle = false
+
+[params.editURL]
+base = "https://github.com/pierreWagou/wagounix/edit/main/docs/content/"
+appendFilePath = true
+
+[author]
+name = "Pierre Romon"
+
+# Root README is the homepage: mount it as content/_index.md (single source
+# for the GitHub landing page and the site homepage).
+[module]
+[[module.mounts]]
+source = "content"
+target = "content"
+[[module.mounts]]
+source = "../README.md"
+target = "content/_index.md"

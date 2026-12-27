@@ -1,9 +1,9 @@
 [tools]
-mdbook = "0.5.4"
+hugo = "0.163.1"
 mprocs = "0.7"
 
 [tasks.mprocs]
-description = "Run local processes from mprocs.yaml (mdbook serve first)"
+description = "Run local processes from mprocs.yaml (hugo serve first)"
 run = "mprocs"
 
 [hooks]

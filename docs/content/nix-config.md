@@ -1,4 +1,8 @@
-# Repository structure
+---
+title: "Flake, hosts & Darwin"
+weight: 20
+aliases: ["/nix-config.html"]
+---
 
 ```
 wagounix/
@@ -316,4 +320,3 @@ nix flake check      # runs all checks + builds
 - **lint** — nixfmt, statix, deadnix (ubuntu-latest)
 - **build-darwin** — wagou-mac, alan-mac (macos-15, parallel)
 - **build-nixos** — wagou-prime, wagou-clone (ubuntu-latest)
-

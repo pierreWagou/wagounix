@@ -1,4 +1,8 @@
-# Dokploy — deploying apps
+---
+title: "Adding services & apps"
+weight: 70
+aliases: ["/wagoulab/adding-services.html"]
+---
 
 Dokploy is the PaaS layer for user-built applications. Access it at `https://apps.wagou.fr`.
 
@@ -122,4 +126,3 @@ sudo nixos-rebuild switch --flake github:pierreWagou/wagounix#wagou-prime --refr
 ```
 
 NOTE: The clone disables all quadlet containers by default (`clone/services-disabled.nix`) — rebuilding it picks up the new service definition but leaves it idle until failover. Rebuild both to keep them in sync.
-

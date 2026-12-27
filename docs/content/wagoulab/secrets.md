@@ -1,5 +1,8 @@
-# Secrets management (sops-nix)
-
+---
+title: "Secrets"
+weight: 50
+aliases: ["/wagoulab/secrets.html"]
+---
 
 Secrets are encrypted with age and committed to Git, decrypted at NixOS activation time using the machine's SSH host key. Two locations:
 
@@ -79,4 +82,3 @@ Per-service secret (used by one service):
 - The admin age private key (`~/.config/sops/age/keys.txt`) is NOT in Git or chezmoi — it lives only on the Mac
 - If you lose it, generate a new key with `age-keygen`, update `.sops.yaml` with the new public key, and re-encrypt with `sops updatekeys <each secrets.yaml>` (shared + every per-service file)
 - The standalone age key was used instead of SSH-derived key because the SSH key is passphrase-protected (ssh-to-age can't handle passphrase-protected keys)
-

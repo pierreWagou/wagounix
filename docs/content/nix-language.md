@@ -1,4 +1,8 @@
-# Nix language essentials
+---
+title: "Nix language essentials"
+weight: 30
+aliases: ["/nix-language.html"]
+---
 
 ```nix
 # Attribute set
@@ -36,4 +40,3 @@ _: { }
 - Multiple modules setting the same **scalar** option will **conflict**
 - Use `lib.mkForce` to override, `lib.mkDefault` for low-priority defaults
 - Use `lib.mkIf <condition> { ... }` for conditional configuration
-

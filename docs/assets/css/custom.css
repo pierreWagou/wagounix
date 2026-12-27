@@ -1,0 +1,55 @@
+/* Catppuccin Mocha overrides for Hextra (single fixed dark theme).
+   :root rules here are unlayered and load after Hextra's layered Tailwind
+   theme vars, so they win. Primary = mauve scale derived from hue vars;
+   gray/neutral scales remapped to Catppuccin surface/text tokens. */
+
+:root {
+  --primary-hue: 267deg;
+  --primary-saturation: 84%;
+  --primary-lightness: 65%;
+  --color-dark: #1e1e2e;
+  --hx-color-dark: #1e1e2e;
+
+  --hx-color-gray-50: #eff1f5;
+  --hx-color-gray-100: #cdd6f4;
+  --hx-color-gray-200: #cdd6f4;
+  --hx-color-gray-300: #bac2de;
+  --hx-color-gray-400: #a6adc8;
+  --hx-color-gray-500: #7f849c;
+  --hx-color-gray-600: #585b70;
+  --hx-color-gray-700: #45475a;
+  --hx-color-gray-800: #313244;
+  --hx-color-gray-900: #181825;
+  --hx-color-gray-950: #1e1e2e;
+
+  --hx-color-neutral-50: #eff1f5;
+  --hx-color-neutral-100: #cdd6f4;
+  --hx-color-neutral-200: #cdd6f4;
+  --hx-color-neutral-300: #bac2de;
+  --hx-color-neutral-400: #a6adc8;
+  --hx-color-neutral-500: #7f849c;
+  --hx-color-neutral-600: #585b70;
+  --hx-color-neutral-700: #45475a;
+  --hx-color-neutral-800: #313244;
+  --hx-color-neutral-900: #181825;
+  --hx-color-neutral-950: #1e1e2e;
+}
+
+.dark {
+  --primary-hue: 267deg;
+  --primary-saturation: 84%;
+  --primary-lightness: 65%;
+}
+
+h1 {
+  color: #cba6f7;
+}
+
+h2 {
+  color: #89b4fa;
+}
+
+::selection {
+  background: #cba6f7;
+  color: #1e1e2e;
+}

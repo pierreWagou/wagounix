@@ -1,0 +1,60 @@
+---
+title: "About this documentation"
+weight: 40
+aliases: ["/documentation.html"]
+---
+
+This site is built with [Hugo](https://gohugo.io/) and the
+[Hextra](https://github.com/imfing/hextra) theme from the Markdown in
+`docs/content/`, and published to GitHub Pages on every push to `main`
+(`.github/workflows/docs.yml`). There is no content outside `docs/content/`
+except:
+
+- The root `README.md` (the only README in the repo) — it is also this
+  site's homepage: `docs/hugo.toml` mounts `../README.md` as
+  `content/_index.md`, so the GitHub landing page and the site homepage are
+  one file. Its links are absolute GitHub/Pages URLs so they resolve in
+  both contexts. All other reader docs live only in this site under
+  `docs/content/`; there are no copies or stubs under `hosts/`.
+- `AGENTS.md` — agent index (conventions, gotchas). Agents load it from the repo root.
+- `.agents/skills/*/SKILL.md` — agent entrypoints. They keep only agent-critical
+  rules and link here for canonical reader docs; do not copy site content back into them.
+
+## Anti-drift rules
+
+1. **One canonical home per fact.** Link, don't copy. Network facts live in
+   [Topology](wagoulab/topology.md); service facts in [Services](wagoulab/services.md);
+   secrets procedure in [Secrets](wagoulab/secrets.md); failover loop derives
+   subdomains from `variables.nix` — never hand-list them anywhere.
+2. **Code is the source of truth** for IPs/subdomains (`prime/variables.nix`,
+   `clone/variables.nix`), secret key names (top-level keys of each `secrets.yaml`),
+   and service wiring (`common/services/<name>/default.nix`). Docs link to those
+   files instead of restating values that can be read there.
+3. **Update docs in the same commit as the change.** Adding/removing a service:
+   update [Services](wagoulab/services.md) (checklist in
+   [Adding services & apps](wagoulab/adding-services.md)). Changing subdomains/IPs:
+   update [Topology](wagoulab/topology.md) in the same commit.
+4. **Build must stay green:** `hugo -s docs --gc --minify` runs in CI
+   on every PR touching docs or `.mise.toml`.
+
+## Build & preview
+
+Hugo and mprocs are standalone dev tools, so they are pinned in
+`.mise.toml` (`[tools]`) rather than in the Nix devShell — Nix stays for
+system configs, sops/hooks, and formatting. Install once, then build/preview
+(in a mise-activated shell the pinned tools are on `PATH` directly, which is
+how the `mprocs.yaml` process commands invoke them):
+
+```bash
+mise install                          # installs tools pinned in .mise.toml (hugo, mprocs)
+hugo -s docs --gc --minify            # output in docs/public/
+mise run mprocs                       # local preview (mprocs.yaml: hugo serve first)
+```
+
+Site config is `docs/hugo.toml`; the Hextra theme is vendored as a git
+submodule at `docs/themes/hextra` (pinned to a release tag). Theme is a
+single fixed **Catppuccin (Mocha)** look — Hextra dark-only
+(`params.theme.default = "dark"`, `displayToggle = false`) with palette
+overrides in `docs/assets/css/custom.css`. To upgrade: bump the submodule
+tag and the `hugo` pin in `.mise.toml` together, then rebuild. There is no
+print output.
