@@ -21,14 +21,14 @@ Both machines share `wagoulab/common/` (services + shared secrets) via the wagou
 ## Primary/Backup Architecture
 
 Canonical diagram and current status (prime active, clone standby offline,
-each behind its own Cloudflare tunnel, restic designed-not-implemented):
+each behind its own Cloudflare tunnel):
 `hosts/nixos/wagoulab/common/TOPOLOGY.md`.
 
 
 ### How it works
 
-- **Restic prime → clone is designed but NOT implemented** in the NixOS config as of 2026-12-25 (no restic binary/timer/unit on prime — see TOPOLOGY.md). The Backup Strategy section below is the intended design/manual procedure, not a live hourly job
-- **By design (when implemented):** file-based data (Vaultwarden, Immich uploads, Seafile, HA) would be copied to backup, and database data (Immich, Authentik, Seafile) restored from hourly dumps — until a restic module/timer exists in `common/services/`, treat clone data as stale
+- **Backups are LIVE on prime since 2026-12-27** via Zerobyte+Restic (`backup.wagou.fr`, service `common/services/zerobyte/`): daily per-service jobs at 03:00 (parallel) + hourly central DB-dump job, local repo on prime. Full details in the Backup Strategy section below
+- **Clone mirror not built yet** — clone is offline at parents' home, so backups protect against mistakes/corruption on prime, *not* host/disk loss. Treat clone-local data as stale
 - On primary failure: switch DNS CNAME to backup tunnel → services are live on backup machine
 
 ### Cloudflare Tunnel naming
@@ -58,68 +58,65 @@ done
 
 Defined in `hosts/nixos/wagoulab/prime/variables.nix` and `hosts/nixos/wagoulab/clone/variables.nix` (subdomain lists mirrored).
 
-## Backup Strategy
+## Backup Strategy (Zerobyte + Restic)
 
-**Status (2026-12-25): designed, not implemented in the NixOS config** — no restic binary, timer, or unit exists on wagou-prime (see `hosts/nixos/wagoulab/common/TOPOLOGY.md` → Failover and backup status). The hourly design below (SSH push prime → clone, restore-after-backup on clone) is the intended procedure when implemented.
+**Status (2026-12-27): LIVE on prime, local repo only.** UI: `https://backup.wagou.fr` (Authentik SSO — provider ID must be exactly `authentik`, app slug `zerobyte`; keep the local break-glass admin + download its recovery key to a password manager). Service: `common/services/zerobyte/` (quadlet via `mkWebService`, pinned image `ghcr.io/nicotsx/zerobyte:v0.47.1`, Renovate manual-review). Repo `wagou-prime-local` at `/var/lib/zerobyte/repositories/wagou-prime`. **Clone mirror NOT built** — clone is offline at parents' home; until an append-only `rest-server` mirror exists on clone, backups protect against mistakes/corruption on prime, not host/disk loss.
 
-### What's backed up
-
-| Directory | Service | Priority |
-|---|---|---|
-| `/var/lib/vaultwarden` | Vaultwarden | Critical |
-| `/var/lib/immich` | Immich (photos) | High |
-| `/var/lib/immich-postgres` | Immich DB | High |
-| `/var/lib/seafile` | Seafile (files) | High |
-| `/var/lib/seafile-mysql` | Seafile DB | High |
-| `/var/lib/authentik` | Authentik | High |
-| `/var/lib/authentik-postgres` | Authentik DB | High |
-| `/var/lib/home-assistant` | Home Assistant | High |
-| `/var/lib/stalwart` | Stalwart Mail | Medium |
-| `/var/lib/stalwart-config` | Stalwart config | Medium |
-| `/var/lib/kitchenowl` | KitchenOwl | Low |
-| `/var/lib/satisfactory` | Satisfactory saves | Low |
-| `/var/lib/adguardhome/conf` | AdGuard config | Medium |
-| `/var/lib/jellyfin/config` | Jellyfin config | Medium |
-| `/var/lib/dokploy` | Dokploy | Medium |
-| `/tmp/restic-dumps/*` | Database dumps | High |
-
-**Excluded:** `/var/lib/immich-ml-cache`, `/var/lib/jellyfin/cache`, `/var/lib/traefik/letsencrypt`, `/var/lib/adguardhome/work`, `/var/lib/satisfactory/gamefiles` (2.8 GB), `/var/lib/*/redis`, `*/logs/*`, `/var/backup`
-
-### Database dumps (pre-backup)
-
-Before each Restic backup, database dumps are created:
-
-```bash
-sudo podman exec immich-postgres pg_dump -U postgres -Fc immich > /tmp/restic-dumps/immich.dump
-sudo podman exec authentik-postgres pg_dump -U authentik -Fc authentik > /tmp/restic-dumps/authentik.dump
-sudo podman exec seafile-db mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" --all-databases > /tmp/restic-dumps/seafile.sql
+```mermaid
+graph TD
+    Jobs[Zerobyte jobs<br/>daily 03:00 parallel + hourly dumps] --> Pre[Pre-hook: per-service DB dump<br/>webhook :9000]
+    Pre --> DumpDir[/var/lib/&lt;svc&gt;/.zerobyte-dump]
+    Jobs --> Snap[Restic snapshot<br/>local repo on prime]
+    DumpDir --> Snap
+    Snap --> Post[Post-hook: scoped cleanup]
 ```
 
-### Restic repository
+### Jobs and retention
 
-- **Location**: `/var/backup/restic` on backup machine
-- **Access**: SSH/SFTP from primary
-- **Retention**: 7 daily, 4 weekly, 6 monthly
-- **Encryption**: Restic built-in (password via sops)
+Jobs/schedules live **only in Zerobyte's app DB** (created via REST API `/api/v1/backups`, not declarative) — if Zerobyte state is lost, recreate from this table. Volumes/repo are declarative (provisioning in `zerobyte/default.nix`).
 
-### Key backup commands
+| Job | Cron | Retention | Notes |
+|---|---|---|---|
+| `hourly-db-dumps` | `0 * * * *` | 48 hourly / 7 daily / 4 weekly / 6 monthly | Central: dumps *every* DB into `/var/lib/zerobyte-db-dumps` (incl. firecrawl + dokploy swarm PG). 1h DB-only RPO |
+| 14 × `daily-<svc>` | `0 3 * * *` (parallel) | 14 daily / 8 weekly / 6 monthly | immich, seafile, seadoc, penpot, zulip, home-assistant, adguardhome, vaultwarden, kitchenowl, authentik, jellyfin, onlyoffice, mosquitto, creneau |
 
-| Action | Command |
-|---|---|
-| List snapshots | `restic -r /var/backup/restic snapshots` |
-| Restore latest | `restic -r /var/backup/restic restore latest --target /` |
-| Restore specific | `restic -r /var/backup/restic restore <snapshot-id> --target /` |
-| Check repo integrity | `restic -r /var/backup/restic check` |
+One volume per service (`/var/lib/<svc>`, plus `db-dumps`, `pelican`, `stalwart-v1` provisioned for future nightly jobs). Narrow mounts exclude container storage (~102 GB) by construction — no excludes file. Live DB files excluded per job instead of dumped: penpot `postgres/**`, vaultwarden/kitchenowl/home-assistant/creneau live sqlite files, jellyfin `data/jellyfin.db*`, adguardhome `work/**`.
+
+**Not yet scheduled:** pelican nightly, stalwart nightly (needs stopped-service stop/start hooks — RocksDB has no dump path). Notifications/dead-man's-switch: **not configured** — failures are only visible in the UI.
+
+### DB consistency: per-service dump webhooks
+
+Shared adnanh/webhook service on the LAN IP `:9000` (`common/services/webhook/`). Hooks generated in the zerobyte module: `zerobyte-dump-<svc>` / `zerobyte-cleanup-<svc>` per dump service, plus `-all` pair for `hourly-db-dumps`. Contract:
+
+- The dump script (`zerobyte-dump` in `zerobyte/default.nix`) verifies the `X-Zerobyte-Hook-Secret` header against `/run/secrets/rendered/webhook.env` itself — adnanh answers 200 no-op on trigger mismatch and the dump hook has no trigger-rule, so the script is the gate: wrong secret → exit 1 → HTTP 500 → Zerobyte aborts. (Cleanup hooks do carry a trigger-rule: wrong secret → 200 "rules were not satisfied", no deletion.)
+- Each service hook dumps **only its own DB**, atomically (`.partial` → rename, dir mode 0700) into `/var/lib/<svc>/.zerobyte-dump/`, so the job's snapshot pairs dump + files consistently: `pg_dump -Fc` via `podman exec <svc>-postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc'` (dokploy PG via docker swarm container lookup); `mariadb-dump --single-transaction` for seafile (seadoc dumps it independently into its own dir); sqlite `.backup` for vaultwarden/kitchenowl/home-assistant(+zigbee)/creneau.
+- Cleanup removes **only that service's** `.zerobyte-dump/` (`all` → central dir only). Per-service staging is what makes parallel jobs safe — never reintroduce shared staging.
+- No-DB jobs (adguardhome, jellyfin, onlyoffice, mosquitto) have **no webhooks**. OnlyOffice has no `pg_dump` in its container — file-copy only, no dump.
+- Secrets: `zerobyte-hook-secret` in `webhook/secrets.yaml`; `zerobyte-app-secret` + `zerobyte-repo-password` in `zerobyte/secrets.yaml` (sops templates).
+
+### Restore (drill-verified 2026-12-27)
+
+Targeted restores only — **never `restic restore latest --target /`**. Via UI or API: `POST /api/v1/repositories/<repoShortId>/restore` with `include: ["/var/lib/<svc>/.zerobyte-dump"]` (**directory**, not file — file include fails) and `targetPath: /var/lib/zerobyte/restore-drill`; files land flat in the target. Then e.g. `pg_restore` into a scratch/live PG container using *its* env vars (`-U "$POSTGRES_USER" -d "$POSTGRES_DB"`), or sqlite `integrity_check`. Verified: authentik dump → scratch Postgres, 0 errors / 215 tables; vaultwarden sqlite → ok, 29 tables, 6 users.
+
+**Direct `restic` CLI on the host does not unlock this repo**: Zerobyte derives the repo password internally, so `ZEROBYTE_REPO_PASSWORD` from sops/env gives "wrong password or no key found" even inside the container. Manage snapshots only via UI/API: run job `POST /backups/<shortId>/run`, delete snapshot `DELETE /repositories/<shortId>/snapshots/<snapshotId>` (async task — poll `/tasks/<taskId>`), update schedule `PATCH /backups/<shortId>` (must resend `repositoryId` + `cronExpression`; preserve `maxRetries`/`retryDelay` from GET or they reset to defaults). API auth: `x-api-key` header (mint in Settings → API keys; revoke provisioning keys after use). Beware rate limiting (HTTP 429) after bursts of failed auth calls.
+
+### Gotchas
+
+- Cleanup hooks **must** be raw template strings with unescaped `{{ getenv "..." }}` (like the rebuild/renovate hooks). `builtins.toJSON` escapes the quotes → Go template parse error (`unexpected "\\"`) → hooks silently 404 while dump hooks (no template vars) load fine.
+- Push-triggered `nixos-upgrade` on prime can race a manual `nixos-rebuild` (transient-unit error, webhook briefly down). After any switch, verify `readlink /run/current-system`.
+- Parallel 03:00 batch measured (incremental): peak ~77% CPU for ~2s on 16 cores, +0.6 GB RAM, loadavg 0.85→1.40 — comfortable. First/post-change runs will be heavier.
 
 ## Failover Procedure
 
-### When primary dies (RTO: ~10-15 min, RPO: ~1 hour)
+### When primary dies (RTO: ~10-15 min once clone mirror exists; RPO: 24h files / 1h DB dumps)
 
-1. **Restore database dumps** on backup machine:
+**Current gap:** the Zerobyte repo is local to prime only — if prime dies today, clone has no backup copies (mirror not built, clone offline). The restore steps below apply to targeted restores on prime and to a future clone mirror.
+
+1. **Restore database dumps first** (from Zerobyte snapshot restore per Backup Strategy above, using each container's own env vars):
    ```bash
-   sudo podman exec immich-postgres pg_restore -U postgres immich < /tmp/restore/immich.dump
-   sudo podman exec authentik-postgres pg_restore -U authentik authentik < /tmp/restore/authentik.dump
-   sudo podman exec seafile-db mysql < /tmp/restore/seafile.sql
+   sudo podman exec immich-postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < immich.dump
+   sudo podman exec authentik-postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < authentik.dump
+   sudo podman exec seafile-db sh -c 'mariadb -uroot -p"$MYSQL_ROOT_PASSWORD"' < seafile.sql
    sudo systemctl restart immich authentik seafile
    ```
 2. **Switch Cloudflare DNS**:
@@ -132,7 +129,7 @@ sudo podman exec seafile-db mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" --all-dat
 4. **Switch MX record**: `wagou.fr` → backup's public IP
 5. **Verify**: `curl -I https://dash.wagou.fr`
 
-**File-based services** (Vaultwarden, Immich photos, Seafile files, HA, etc.) are already current on backup — no restore needed. Only database-backed services (Immich, Authentik, Seafile DBs) need the dump/restore step.
+**File-based services** (Vaultwarden, Immich photos, Seafile files, HA, etc.): restore the service's whole volume from its Zerobyte snapshot (paired dump included) — do not mix a central hourly dump with another day's files. Only database-backed services (Immich, Authentik, Seafile DBs) additionally need the dump/restore step above.
 
 ### When new primary arrives
 
@@ -683,8 +680,8 @@ Ensure `~/.config/sops/age/keys.txt` exists and contains your age private key. I
 | Edit shared secrets | `sops hosts/nixos/wagoulab/common/secrets.yaml` |
 | Edit service secrets | `sops hosts/nixos/wagoulab/common/services/<name>/secrets.yaml` |
 | Test build | `nix eval .#nixosConfigurations.wagou-prime.config.system.build.toplevel.drvPath` |
-| List restic snapshots | `restic -r /var/backup/restic snapshots` |
-| Restore from backup | `restic -r /var/backup/restic restore latest --target /` |
+| List backup snapshots | Zerobyte UI (`backup.wagou.fr`) or `GET /api/v1/repositories/<shortId>/snapshots` — direct restic CLI cannot unlock the repo (see Backup Strategy) |
+| Restore from backup | Zerobyte snapshot restore of the service volume + paired `.zerobyte-dump` (see Backup Strategy) — never `restore latest --target /` |
 | Switch DNS to backup | `for sub in dash vault pixel guard home tape dev relay cabas auth disk docs pantone assets mailbox crawl; do TUNNEL_FORCE_PROVISIONING_DNS=true cloudflared tunnel route dns wagou-clone "$sub.wagou.fr"; done` |
 | Switch DNS to primary | `for sub in dash vault pixel guard home tape dev relay cabas auth disk docs pantone assets mailbox crawl; do TUNNEL_FORCE_PROVISIONING_DNS=true cloudflared tunnel route dns wagou-prime "$sub.wagou.fr"; done` |
 

@@ -152,12 +152,13 @@ Router port forwards must point at the *active* machine and move on failover.
   verification. Failover = start clone containers, repoint Cloudflare
   CNAMEs to the `wagou-clone` tunnel, move Deco forwards to `192.168.68.62`
   — operational steps in `.agents/skills/homeserver/SKILL.md`.
-- **Restic backup prime → clone is designed but NOT implemented** in the
-  NixOS config (verified 2026-12-25 on prime: no restic binary, timer, or
-  unit; only an empty `/var/backup/vaultwarden` dir). The hourly design,
-  dump commands, and repository layout are documented in the homeserver
-  skill's Backup Strategy section. Do not treat backups as live until a
-  restic module/timer exists in `common/services/`.
+- **Backup implemented 2026-12-27 (local only)**: Zerobyte on prime
+  (`backup.wagou.fr`, service `common/services/zerobyte/`) runs daily
+  per-service Restic jobs (03:00 parallel) + hourly central DB dumps to the
+  local repo `/var/lib/zerobyte/repositories/wagou-prime`. The clone mirror
+  (append-only rest-server on clone) is **not built — clone is offline**, so
+  backups do not yet survive prime loss. Jobs, dump webhooks, restore
+  procedure, and gotchas: homeserver skill → Backup Strategy.
 - Failover caveat introduced by global DNS override: while clone is offline,
   Tailscale-DNS clients depend on prime alone for all resolution.
 

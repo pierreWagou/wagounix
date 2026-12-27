@@ -55,6 +55,9 @@ CI (`.github/workflows/check.yml`): lint + build darwin (macos-15) + build NixOS
 - Journald is capped (`SystemMaxUse=500M`, `RuntimeMaxUse=128M`) and zram swap enabled because the Nov 2026 incident showed journald holding 2.2 GB RAM (+4.1 GB disk) on a box with zero stock swap.
 - alan-mac: work MDM reinstalls apps as root, so the ownership fixup runs before the Homebrew step, as root, and must never fail the switch.
 - darwin: `nix.enable = false` — the daemon is owned by the external Nix installer, not nix-darwin.
+- Zerobyte backup hooks: per-service staging only (`.zerobyte-dump/` in each service dir). Shared staging races when the daily jobs run in parallel at 03:00; cleanup must stay scoped per service.
+- Zerobyte cleanup hooks need raw `{{ getenv "..." }}` templates, never `builtins.toJSON` (escaped quotes → adnanh Go-template parse error → hooks silently 404; dump hooks unaffected).
+- Zerobyte derives the repo password internally — host `restic` with the sops `ZEROBYTE_REPO_PASSWORD` fails ("wrong password"); manage snapshots via UI/API only. Jobs/schedules live in Zerobyte's DB (API-created), not declarative — recreate from the homeserver skill's Backup Strategy table if lost.
 
 ## Secrets (sops-nix)
 

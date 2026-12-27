@@ -22,7 +22,7 @@ Tailscale DNS.
 
 Both machines share `wagoulab/common/` (services + shared secrets) — prime and clone differ only in their `prime/` vs `clone/` layer (`variables.nix`, `hardware.nix`). The clone disables all quadlet containers by default (`clone/services-disabled.nix`) and sits idle until failover.
 
-**Backup**: Restic prime → clone is designed but **not implemented** in the NixOS config as of 2026-12-25 — see [TOPOLOGY.md](TOPOLOGY.md#failover-and-backup-status). On primary failure, switch DNS CNAME to backup tunnel.
+**Backup**: Zerobyte+Restic **live on prime since 2026-12-27** — daily per-service jobs (03:00 parallel) + hourly central DB dumps, local repo only; clone mirror pending (clone offline). Details/restore/gotchas: homeserver skill → Backup Strategy. On primary failure, switch DNS CNAME to backup tunnel.
 
 **Failover** (~10-15 min): Restore DB dumps → switch DNS → switch game server A record → switch MX record → verify.
 
@@ -49,6 +49,7 @@ All services run as Podman containers managed by quadlet-nix. They communicate o
 | **rbw** | Bitwarden CLI (custom pinentry for zero-touch unlock) | - | - |
 | **Creneau** | Appointment scheduling (Dokploy-managed app, see below) | `https://creneau.wagou.fr` | 3000 |
 | **Webhook** | GitHub webhook receiver | `https://relay.wagou.fr` | 9000 (native systemd service) |
+| **Zerobyte** | Backup control plane (Restic; daily + hourly DB dumps) | `https://backup.wagou.fr` | 4096 |
 | **Renovate** | Dependency update bot | - | Podman oneshot (timer + webhook trigger) |
 | **KitchenOwl** | Recipes & grocery lists | `https://cabas.wagou.fr` | 8080 |
 | **Authentik** | Identity provider / SSO (OIDC) | `https://auth.wagou.fr` | 9000 |
@@ -326,6 +327,6 @@ Ensure `~/.config/sops/age/keys.txt` exists. If lost, regenerate with `age-keyge
 | Service | Purpose | Status |
 |---|---|---|
 | Ollama | Local LLM inference | Planned |
-| Backups | Restic hourly primary → backup with restore-after-backup | **Planned (not implemented yet)** |
+| Backups | Zerobyte/Restic daily + hourly DB dumps (local implemented 2026-12-27; clone mirror pending) | **Partially implemented** |
 | Monitoring | Uptime Kuma or similar | Planned |
 | Stalwart Mail | Email server (LDAP auth via Authentik) | Partially working (LDAP auth needs testing) |
