@@ -28,3 +28,66 @@ target = "content"
 [[module.mounts]]
 source = "../README.md"
 target = "content/_index.md"
+
+[[menu.main]]
+identifier = "wagoulab"
+name = "Wagoulab"
+pageRef = "/wagoulab"
+weight = 10
+[[menu.main]]
+name = "Topology"
+parent = "wagoulab"
+pageRef = "/wagoulab/topology"
+weight = 10
+[[menu.main]]
+name = "Services"
+parent = "wagoulab"
+pageRef = "/wagoulab/services"
+weight = 20
+[[menu.main]]
+name = "Failover"
+parent = "wagoulab"
+pageRef = "/wagoulab/failover"
+weight = 30
+[[menu.main]]
+name = "Backup"
+parent = "wagoulab"
+pageRef = "/wagoulab/backup"
+weight = 40
+[[menu.main]]
+name = "Secrets"
+parent = "wagoulab"
+pageRef = "/wagoulab/secrets"
+weight = 50
+[[menu.main]]
+name = "Network & AdGuard"
+parent = "wagoulab"
+pageRef = "/wagoulab/network"
+weight = 60
+[[menu.main]]
+name = "Adding services"
+parent = "wagoulab"
+pageRef = "/wagoulab/adding-services"
+weight = 70
+[[menu.main]]
+name = "Troubleshooting"
+parent = "wagoulab"
+pageRef = "/wagoulab/troubleshooting"
+weight = 80
+[[menu.main]]
+name = "Flake, hosts & Darwin"
+pageRef = "/nix-config"
+weight = 20
+[[menu.main]]
+name = "Nix essentials"
+pageRef = "/nix-language"
+weight = 30
+[[menu.main]]
+name = "About"
+pageRef = "/documentation"
+weight = 40
+[[menu.main]]
+name = "Search"
+weight = 50
+[menu.main.params]
+type = "search"
