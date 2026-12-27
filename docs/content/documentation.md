@@ -68,7 +68,10 @@ Site config is `docs/hugo.toml`; the Hextra theme is vendored as a git
 submodule at `docs/themes/hextra` (pinned to a release tag). Theme is a
 single fixed **Catppuccin (Mocha)** look — Hextra dark-only
 (`params.theme.default = "dark"`, `displayToggle = false`) with palette
-overrides in `docs/assets/css/custom.css`. Site layout overrides in
+overrides in `docs/assets/css/custom.css`. The navbar logo and favicon are
+the WagouCorp SVGs mounted directly from
+`hosts/nixos/wagoulab/common/services/branding-assets/` (see
+`[module.mounts]` in `docs/hugo.toml`). Site layout overrides in
 `docs/layouts/` adopt Hextra's `docs` templates (sidebar + breadcrumbs on
 content pages, sidebar rooted at the whole site) and `hugo.toml` defines
 navbar menus (Wagoulab dropdown + search); the homepage keeps Hextra's

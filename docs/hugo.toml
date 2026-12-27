@@ -13,6 +13,15 @@ unsafe = true
 default = "dark"
 displayToggle = false
 
+[params.navbar]
+displayTitle = false
+
+[params.navbar.logo]
+path = "images/logo.svg"
+dark = "images/logo.svg"
+width = 113
+height = 28
+
 [params.editURL]
 base = "https://github.com/pierreWagou/wagounix/edit/main/docs/content/"
 appendFilePath = true
@@ -29,6 +38,13 @@ target = "content"
 [[module.mounts]]
 source = "../README.md"
 target = "content/_index.md"
+# WagouCorp brand assets (single source: branding-assets master files)
+[[module.mounts]]
+source = "../hosts/nixos/wagoulab/common/services/branding-assets/logo.svg"
+target = "static/images/logo.svg"
+[[module.mounts]]
+source = "../hosts/nixos/wagoulab/common/services/branding-assets/favicon.svg"
+target = "static/favicon.svg"
 
 [[menu.main]]
 name = "Search"
