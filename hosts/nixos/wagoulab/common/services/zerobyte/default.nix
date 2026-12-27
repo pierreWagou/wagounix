@@ -39,11 +39,11 @@ let
           };
         }
       ];
-      # One volume per service (standard Zerobyte layout). Each DB dump is
-      # copied into its service dir (.zerobyte-dump/) by the pre-backup hook,
-      # so each job's snapshot pairs dump + files consistently. db-dumps is
-      # the central dir for stateless dumps (firecrawl, dokploy). pelican and
-      # stalwart-v1 stay for their nightly stopped jobs.
+      # One volume per service (standard Zerobyte layout). Each service's
+      # pre-backup hook dumps only its own DB into its .zerobyte-dump/ dir, so
+      # each job's snapshot pairs dump + files consistently and jobs can run
+      # in parallel. db-dumps is the central dumps dir (hourly-db-dumps job).
+      # pelican and stalwart-v1 stay for their nightly stopped jobs.
       volumes =
         map (v: volume v.id v.path) [
           {
@@ -128,9 +128,11 @@ let
     }
   );
 
-  # Pre-backup hook: dump every database into the central dumps dir and copy
-  # each dump into its service's .zerobyte-dump/ dir (so that service's job
-  # snapshot pairs dump + files). Any failure exits non-zero, the webhook
+  # Pre-backup hook: dump ONE service's database into that service's own
+  # .zerobyte-dump/ dir (paired with its files in the same snapshot), or with
+  # the "all" arg every database into the central dumps dir (hourly-db-dumps
+  # job). Per-service staging is what makes parallel jobs safe: no shared
+  # mutable paths between jobs. Any failure exits non-zero, the webhook
   # answers error, and Zerobyte aborts the job before Restic runs.
   dumpScript = pkgs.writeShellScript "zerobyte-dump" ''
     set -euo pipefail
@@ -140,79 +142,174 @@ let
     # never silently skip the dumps.
     expected="$(grep '^ZEROBYTE_HOOK_SECRET=' /run/secrets/rendered/webhook.env | cut -d= -f2-)"
     [ -n "''${1:-}" ] && [ "$1" = "$expected" ] || { echo "hook secret mismatch" >&2; exit 1; }
+    svc="''${2:-}"
     CENTRAL=/var/lib/zerobyte-db-dumps
-    rm -rf "$CENTRAL"
-    mkdir -p "$CENTRAL"
-    chmod 700 "$CENTRAL"
 
-    place() {
-      file="$1"
-      svc="$2"
-      [ -n "$svc" ] || return 0
-      mkdir -p "$svc/.zerobyte-dump"
-      chmod 700 "$svc/.zerobyte-dump"
-      cp "$CENTRAL/$file" "$svc/.zerobyte-dump/$file"
+    prepare() {
+      mkdir -p "$(dirname "$1")"
+      chmod 700 "$(dirname "$1")"
     }
 
     dump_pg() {
-      name="$1"
-      ctr="$2"
-      svc="$3"
-      echo "pg_dump $name ($ctr)"
+      ctr="$1"
+      out="$2"
+      prepare "$out"
+      echo "pg_dump $ctr -> $out"
       podman exec "$ctr" sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
-        > "$CENTRAL/$name.dump.partial"
-      mv "$CENTRAL/$name.dump.partial" "$CENTRAL/$name.dump"
-      place "$name.dump" "$svc"
+        > "$out.partial"
+      mv "$out.partial" "$out"
     }
 
-    dump_pg authentik authentik-postgres /var/lib/authentik
-    dump_pg immich immich-postgres /var/lib/immich
-    dump_pg firecrawl firecrawl-postgres ""
-    dump_pg omnigent omnigent-postgres /var/lib/omnigent
-    dump_pg penpot penpot-postgres /var/lib/penpot
-    dump_pg zulip zulip-postgres /var/lib/zulip
+    dump_dokploy() {
+      out="$1"
+      prepare "$out"
+      cid="$(docker ps -q -f name=dokploy-postgres | head -n1)"
+      [ -n "$cid" ] || { echo "dokploy-postgres container not found" >&2; exit 1; }
+      echo "pg_dump dokploy (docker) -> $out"
+      docker exec "$cid" sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
+        > "$out.partial"
+      mv "$out.partial" "$out"
+    }
 
-    echo "pg_dump dokploy (docker)"
-    cid="$(docker ps -q -f name=dokploy-postgres | head -n1)"
-    [ -n "$cid" ] || { echo "dokploy-postgres container not found" >&2; exit 1; }
-    docker exec "$cid" sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
-      > "$CENTRAL/dokploy.dump.partial"
-    mv "$CENTRAL/dokploy.dump.partial" "$CENTRAL/dokploy.dump"
-
-    echo "mariadb-dump seafile"
-    podman exec seafile-db sh -c 'mariadb-dump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --all-databases --routines --events' \
-      > "$CENTRAL/seafile.sql.partial"
-    mv "$CENTRAL/seafile.sql.partial" "$CENTRAL/seafile.sql"
-    place seafile.sql /var/lib/seafile
-    place seafile.sql /var/lib/seadoc
+    dump_mariadb() {
+      out="$1"
+      prepare "$out"
+      echo "mariadb-dump seafile -> $out"
+      podman exec seafile-db sh -c 'mariadb-dump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --all-databases --routines --events' \
+        > "$out.partial"
+      mv "$out.partial" "$out"
+    }
 
     dump_sqlite() {
-      name="$1"
-      src="$2"
-      svc="$3"
+      src="$1"
+      out="$2"
       [ -f "$src" ] || { echo "missing sqlite source $src" >&2; exit 1; }
-      echo "sqlite $name ($src)"
-      ${pkgs.sqlite}/bin/sqlite3 "$src" ".backup $CENTRAL/$name.sqlite.partial"
-      mv "$CENTRAL/$name.sqlite.partial" "$CENTRAL/$name.sqlite"
-      place "$name.sqlite" "$svc"
+      prepare "$out"
+      echo "sqlite $src -> $out"
+      ${pkgs.sqlite}/bin/sqlite3 "$src" ".backup $out.partial"
+      mv "$out.partial" "$out"
     }
 
-    dump_sqlite vaultwarden /var/lib/vaultwarden/db.sqlite3 /var/lib/vaultwarden
-    dump_sqlite kitchenowl /var/lib/kitchenowl/database.db /var/lib/kitchenowl
-    dump_sqlite home-assistant /var/lib/home-assistant/home-assistant_v2.db /var/lib/home-assistant
-    dump_sqlite ha-zigbee /var/lib/home-assistant/zigbee.db /var/lib/home-assistant
-    dump_sqlite creneau /var/lib/creneau/creneau.db /var/lib/creneau
+    case "$svc" in
+      authentik) dump_pg authentik-postgres /var/lib/authentik/.zerobyte-dump/authentik.dump ;;
+      immich) dump_pg immich-postgres /var/lib/immich/.zerobyte-dump/immich.dump ;;
+      omnigent) dump_pg omnigent-postgres /var/lib/omnigent/.zerobyte-dump/omnigent.dump ;;
+      penpot) dump_pg penpot-postgres /var/lib/penpot/.zerobyte-dump/penpot.dump ;;
+      zulip) dump_pg zulip-postgres /var/lib/zulip/.zerobyte-dump/zulip.dump ;;
+      seafile) dump_mariadb /var/lib/seafile/.zerobyte-dump/seafile.sql ;;
+      seadoc) dump_mariadb /var/lib/seadoc/.zerobyte-dump/seafile.sql ;;
+      vaultwarden) dump_sqlite /var/lib/vaultwarden/db.sqlite3 /var/lib/vaultwarden/.zerobyte-dump/vaultwarden.sqlite ;;
+      kitchenowl) dump_sqlite /var/lib/kitchenowl/database.db /var/lib/kitchenowl/.zerobyte-dump/kitchenowl.sqlite ;;
+      home-assistant)
+        dump_sqlite /var/lib/home-assistant/home-assistant_v2.db /var/lib/home-assistant/.zerobyte-dump/home-assistant.sqlite
+        dump_sqlite /var/lib/home-assistant/zigbee.db /var/lib/home-assistant/.zerobyte-dump/ha-zigbee.sqlite
+        ;;
+      creneau) dump_sqlite /var/lib/creneau/creneau.db /var/lib/creneau/.zerobyte-dump/creneau.sqlite ;;
+      all)
+        rm -rf "$CENTRAL"
+        mkdir -p "$CENTRAL"
+        chmod 700 "$CENTRAL"
+        dump_pg authentik-postgres "$CENTRAL/authentik.dump"
+        dump_pg immich-postgres "$CENTRAL/immich.dump"
+        dump_pg firecrawl-postgres "$CENTRAL/firecrawl.dump"
+        dump_pg omnigent-postgres "$CENTRAL/omnigent.dump"
+        dump_pg penpot-postgres "$CENTRAL/penpot.dump"
+        dump_pg zulip-postgres "$CENTRAL/zulip.dump"
+        dump_dokploy "$CENTRAL/dokploy.dump"
+        dump_mariadb "$CENTRAL/seafile.sql"
+        dump_sqlite /var/lib/vaultwarden/db.sqlite3 "$CENTRAL/vaultwarden.sqlite"
+        dump_sqlite /var/lib/kitchenowl/database.db "$CENTRAL/kitchenowl.sqlite"
+        dump_sqlite /var/lib/home-assistant/home-assistant_v2.db "$CENTRAL/home-assistant.sqlite"
+        dump_sqlite /var/lib/home-assistant/zigbee.db "$CENTRAL/ha-zigbee.sqlite"
+        dump_sqlite /var/lib/creneau/creneau.db "$CENTRAL/creneau.sqlite"
+        du -sh "$CENTRAL"
+        ;;
+      *) echo "unknown zerobyte dump service: $svc" >&2; exit 1 ;;
+    esac
 
     sync
-    du -sh "$CENTRAL"
   '';
 
-  # Post-backup hook: plaintext dumps must not outlive the run.
+  # Post-backup hook: plaintext dumps must not outlive the run. Scoped to the
+  # one service (or the central dir for "all") so parallel jobs never delete
+  # each other's staging.
   cleanupScript = pkgs.writeShellScript "zerobyte-cleanup" ''
-    rm -rf /var/lib/zerobyte-db-dumps/* /var/backup/staging/dumps
-    find /var/lib -maxdepth 2 -name .zerobyte-dump -type d -exec rm -rf {} + 2>/dev/null
+    set -euo pipefail
+    case "''${1:-}" in
+      authentik|immich|seafile|seadoc|penpot|zulip|home-assistant|vaultwarden|kitchenowl|omnigent|creneau)
+        rm -rf "/var/lib/$1/.zerobyte-dump"
+        ;;
+      all)
+        rm -rf /var/lib/zerobyte-db-dumps/* /var/backup/staging/dumps
+        ;;
+      *) echo "unknown zerobyte cleanup service: ''${1:-}" >&2; exit 1 ;;
+    esac
     exit 0
   '';
+
+  # Services with a database dump paired into their snapshot. The remaining
+  # daily jobs (adguardhome, jellyfin, onlyoffice, mosquitto) have no dump.
+  dumpServices = [
+    "authentik"
+    "immich"
+    "omnigent"
+    "penpot"
+    "zulip"
+    "seafile"
+    "seadoc"
+    "vaultwarden"
+    "kitchenowl"
+    "home-assistant"
+    "creneau"
+  ];
+
+  dumpHook =
+    svc:
+    builtins.toJSON {
+      id = "zerobyte-dump-${svc}";
+      execute-command = "/run/wrappers/bin/sudo";
+      pass-arguments-to-command = [
+        {
+          source = "string";
+          name = "${dumpScript}";
+        }
+        {
+          source = "header";
+          name = "X-Zerobyte-Hook-Secret";
+        }
+        {
+          source = "string";
+          name = svc;
+        }
+      ];
+      include-command-output-in-response = true;
+    };
+
+  cleanupHook =
+    svc:
+    builtins.toJSON {
+      id = "zerobyte-cleanup-${svc}";
+      execute-command = "/run/wrappers/bin/sudo";
+      pass-arguments-to-command = [
+        {
+          source = "string";
+          name = "${cleanupScript}";
+        }
+        {
+          source = "string";
+          name = svc;
+        }
+      ];
+      include-command-output-in-response = true;
+      trigger-rule.match = {
+        type = "value";
+        value = "{{ getenv \"ZEROBYTE_HOOK_SECRET\" }}";
+        parameter = {
+          source = "header";
+          name = "X-Zerobyte-Hook-Secret";
+        };
+      };
+    };
 
   svc = ws.mkWebService {
     name = "zerobyte";
@@ -269,39 +366,27 @@ in
 
   virtualisation.quadlet.containers.zerobyte.containerConfig = svc.containerConfig;
 
-  # Dump/cleanup hooks on the shared webhook service, fired by Zerobyte
-  # backup jobs (secret header checked by the trigger rule).
-  services.webhook.hooksTemplated = {
-    zerobyte-dump = ''
-      {
-        "id": "zerobyte-dump",
-        "execute-command": "/run/wrappers/bin/sudo",
-        "pass-arguments-to-command": [
-          { "source": "string", "name": "${dumpScript}" },
-          { "source": "header", "name": "X-Zerobyte-Hook-Secret" }
-        ],
-        "include-command-output-in-response": true
-      }
-    '';
-
-    zerobyte-cleanup = ''
-      {
-        "id": "zerobyte-cleanup",
-        "execute-command": "/run/wrappers/bin/sudo",
-        "pass-arguments-to-command": [
-          { "source": "string", "name": "${cleanupScript}" }
-        ],
-        "include-command-output-in-response": true,
-        "trigger-rule": {
-          "match": {
-            "type": "value",
-            "value": "{{ getenv "ZEROBYTE_HOOK_SECRET" }}",
-            "parameter": { "source": "header", "name": "X-Zerobyte-Hook-Secret" }
-          }
-        }
-      }
-    '';
-  };
+  # Per-service dump/cleanup hooks on the shared webhook service, fired by
+  # Zerobyte backup jobs (secret header checked by the trigger rule), plus
+  # the "all" pair for the central hourly-db-dumps job. Per-service staging
+  # lets all daily jobs start at the same time without racing.
+  services.webhook.hooksTemplated =
+    builtins.listToAttrs (
+      map (svc: {
+        name = "zerobyte-dump-${svc}";
+        value = dumpHook svc;
+      }) dumpServices
+    )
+    // builtins.listToAttrs (
+      map (svc: {
+        name = "zerobyte-cleanup-${svc}";
+        value = cleanupHook svc;
+      }) dumpServices
+    )
+    // {
+      zerobyte-dump-all = dumpHook "all";
+      zerobyte-cleanup-all = cleanupHook "all";
+    };
 
   security.sudo.extraRules = [
     {
