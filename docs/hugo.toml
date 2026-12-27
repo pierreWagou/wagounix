@@ -15,6 +15,7 @@ displayToggle = false
 
 [params.navbar]
 displayTitle = false
+width = "full"
 
 [params.navbar.logo]
 path = "images/logo.svg"
