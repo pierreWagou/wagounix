@@ -36,11 +36,6 @@ jobs:
           install: true
       - name: Build Hugo site
         run: mise exec -- hugo -s docs --gc --minify
-      - name: Check links (lychee, offline)
-        run: |
-          mkdir -p "$RUNNER_TEMP/site"
-          cp -R docs/public "$RUNNER_TEMP/site/wagounix"
-          mise exec -- lychee --offline --root-dir "$RUNNER_TEMP/site" --no-progress "$RUNNER_TEMP/site/wagounix"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

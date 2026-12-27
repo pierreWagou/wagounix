@@ -1,11 +1,10 @@
 [tools]
 hugo = "0.163.1"
-lychee = "0.24.2"
-mprocs = "0.7"
+dekit = "0.12.1"
 
 [tasks.mprocs]
 description = "Run local processes from mprocs.yaml (hugo serve first)"
-run = "mprocs"
+run = "dekit mprocs"
 
 [hooks]
 enter = "test -f .git/hooks/pre-commit || nix develop --command true 2>/dev/null"

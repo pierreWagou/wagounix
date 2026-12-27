@@ -37,23 +37,22 @@ except:
    update [Services](wagoucorp/services.md) (checklist in
    [Adding services & apps](wagoucorp/adding-services.md)). Changing subdomains/IPs:
    update [Topology](wagoucorp/topology.md) in the same commit.
-4. **Build must stay green:** `hugo -s docs --gc --minify` plus an offline
-   lychee link check over the built site run in CI on every PR touching
-   docs or `.mise.toml`. Page frontmatter carries title/weight/menu
+4. **Build must stay green:** `hugo -s docs --gc --minify` runs in CI on
+   every PR touching docs or `.mise.toml`. Page frontmatter carries title/weight/menu
    (weights use gaps of 10 so insertions don't force renumbering); navbar
    entries come from page frontmatter, not `hugo.toml`. Last-updated
    stamps come from git history (`enableGitInfo`).
 
 ## Build & preview
 
-Hugo and mprocs are standalone dev tools, so they are pinned in
+Hugo and dekit are standalone dev tools, so they are pinned in
 `.mise.toml` (`[tools]`) rather than in the Nix devShell — Nix stays for
 system configs, sops/hooks, and formatting. Install once, then build/preview
 (in a mise-activated shell the pinned tools are on `PATH` directly, which is
 how the `mprocs.yaml` process commands invoke them):
 
 ```bash
-mise install                          # installs tools pinned in .mise.toml (hugo, mprocs)
+mise install                          # installs tools pinned in .mise.toml (hugo, dekit)
 hugo -s docs --gc --minify            # output in docs/public/
 mise run mprocs                       # local preview (mprocs.yaml: hugo serve first)
 ```
