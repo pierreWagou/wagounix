@@ -40,4 +40,5 @@ mise exec -- mdbook serve docs    # local preview with reload
 ```
 
 Book config is `docs/book.toml`; navigation is `docs/src/SUMMARY.md`. Mermaid
-blocks render client-side (see `docs/mermaid-init.js`).
+blocks render client-side (see `docs/mermaid-init.js`). Theme is Catppuccin
+(Latte light / Mocha dark) via CSS-variable overrides in `docs/catppuccin.css`.
