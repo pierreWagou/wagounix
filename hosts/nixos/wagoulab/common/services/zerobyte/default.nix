@@ -282,31 +282,27 @@ let
       include-command-output-in-response = true;
     };
 
-  cleanupHook =
-    svc:
-    builtins.toJSON {
-      id = "zerobyte-cleanup-${svc}";
-      execute-command = "/run/wrappers/bin/sudo";
-      pass-arguments-to-command = [
-        {
-          source = "string";
-          name = "${cleanupScript}";
+  # Raw template string, not toJSON: adnanh renders {{ getenv "..." }} as a
+  # Go template before parsing JSON, so the inner quotes must stay unescaped
+  # in the file (escaped quotes fail template parsing: unexpected "\\").
+  cleanupHook = svc: ''
+    {
+      "id": "zerobyte-cleanup-${svc}",
+      "execute-command": "/run/wrappers/bin/sudo",
+      "pass-arguments-to-command": [
+        { "source": "string", "name": "${cleanupScript}" },
+        { "source": "string", "name": "${svc}" }
+      ],
+      "include-command-output-in-response": true,
+      "trigger-rule": {
+        "match": {
+          "type": "value",
+          "value": "{{ getenv "ZEROBYTE_HOOK_SECRET" }}",
+          "parameter": { "source": "header", "name": "X-Zerobyte-Hook-Secret" }
         }
-        {
-          source = "string";
-          name = svc;
-        }
-      ];
-      include-command-output-in-response = true;
-      trigger-rule.match = {
-        type = "value";
-        value = "{{ getenv \"ZEROBYTE_HOOK_SECRET\" }}";
-        parameter = {
-          source = "header";
-          name = "X-Zerobyte-Hook-Secret";
-        };
-      };
-    };
+      }
+    }
+  '';
 
   svc = ws.mkWebService {
     name = "zerobyte";
