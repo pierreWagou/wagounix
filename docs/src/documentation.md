@@ -7,9 +7,9 @@ Markdown in `docs/src/` and published to GitHub Pages on every push to `main`
 - `AGENTS.md` — agent index (conventions, gotchas). Agents load it from the repo root.
 - `.agents/skills/*/SKILL.md` — agent entrypoints. They keep only agent-critical
   rules and link here for canonical reader docs; do not copy book content back into them.
-- A short stub at the old location (`hosts/nixos/wagoulab/common/README.md`)
-  redirecting here. Topology lives only in this book
-  (`docs/src/wagoulab/topology.md`); there is no copy under `hosts/`.
+- The root `README.md` (the only README in the repo) — a short landing page
+  linking here. All other reader docs live only in this book under
+  `docs/src/`; there are no copies or stubs under `hosts/`.
 
 ## Anti-drift rules
 
