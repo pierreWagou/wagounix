@@ -41,7 +41,7 @@ source = "../README.md"
 target = "content/_index.md"
 # WagouCorp brand assets (single source: branding-assets master files)
 [[module.mounts]]
-source = "../hosts/nixos/wagoulab/common/services/branding-assets/favicon.svg"
+source = "../hosts/nixos/wagoucorp/common/services/branding-assets/favicon.svg"
 target = "static/favicon.svg"
 
 [[menu.main]]

@@ -18,7 +18,7 @@ overrides:
 
 - **macOS** — `wagou-mac` (personal), `alan-mac` (work), `aarch64-darwin`
 - **NixOS homeserver** — `wagou-prime` (primary) + `wagou-clone` (warm standby)
-  sharing `hosts/nixos/wagoulab/common/`
+  sharing `hosts/nixos/wagoucorp/common/`
 
 ## Documentation
 
@@ -29,7 +29,7 @@ the site's homepage (`docs/hugo.toml`), so this file is the single source
 for both places:
 
 - **Online:** <https://pierrewagou.github.io/wagounix/>
-- **Other pages:** `docs/content/` — wagoulab services, topology, failover,
+- **Other pages:** `docs/content/` — wagoucorp services, topology, failover,
   backups, secrets, flake/host reference
 - **Preview locally:** `mise run mprocs` (Hugo serve) or `hugo serve -s docs`
 

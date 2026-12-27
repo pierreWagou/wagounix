@@ -3,14 +3,14 @@ title: "Secrets"
 weight: 50
 menu:
   main:
-    parent: wagoulab
+    parent: wagoucorp
     weight: 50
-aliases: ["/wagoulab/secrets.html"]
+aliases: ["/wagoulab/secrets/", "/wagoulab/secrets.html"]
 ---
 
 Secrets are encrypted with age and committed to Git, decrypted at NixOS activation time using the machine's SSH host key. Two locations:
 
-- **Shared** (`hosts/nixos/wagoulab/common/secrets.yaml`, declared in `common/services/secrets.nix`): `cloudflare-dns-token`, `wagou-password-hash`, `root-password-hash`, `rbw-master-password`
+- **Shared** (`hosts/nixos/wagoucorp/common/secrets.yaml`, declared in `common/services/secrets.nix`): `cloudflare-dns-token`, `wagou-password-hash`, `root-password-hash`, `rbw-master-password`
 - **Per service** (`common/services/<name>/secrets.yaml`, declared in `<name>/default.nix` with `sopsFile = ./secrets.yaml`): everything else — each service owns its keys (e.g. `vaultwarden-admin-token`, `immich-*`, `authentik-*`, `seafile-*`, `penpot-*`, `stalwart-*`)
 
 `.sops.yaml` has three rules: `common/secrets.yaml`, `clone/secrets.yaml`, and `common/services/*/secrets.yaml` (all readable by admin + wagou-prime + wagou-clone + wagou-mac keys).
@@ -24,13 +24,13 @@ keys and the Zerobyte keys). List the authoritative names, values never printed,
 
 ```bash
 grep -hE '^[a-z0-9][a-z0-9_-]*:' \
-  hosts/nixos/wagoulab/common/secrets.yaml \
-  hosts/nixos/wagoulab/common/services/*/secrets.yaml \
+  hosts/nixos/wagoucorp/common/secrets.yaml \
+  hosts/nixos/wagoucorp/common/services/*/secrets.yaml \
   | grep -v '^sops:' | sed 's/:.*//' | sort -u
 ```
 
 To see which service owns a key, grep the defining module instead
-(`grep -rn "<key>" hosts/nixos/wagoulab/common/services/<name>/default.nix`) — per-service
+(`grep -rn "<key>" hosts/nixos/wagoucorp/common/services/<name>/default.nix`) — per-service
 keys are declared next to their consumer with `sopsFile = ./secrets.yaml`, shared keys in
 `common/services/secrets.nix` (`cloudflare-dns-token`, `wagou-password-hash`,
 `root-password-hash`, `rbw-master-password`). SMTP sender secrets follow the
@@ -48,17 +48,17 @@ keys are declared next to their consumer with `sopsFile = ./secrets.yaml`, share
 
 ```bash
 # From the wagounix directory:
-sops hosts/nixos/wagoulab/common/secrets.yaml                  # shared secrets
-sops hosts/nixos/wagoulab/common/services/<name>/secrets.yaml  # per-service secrets
+sops hosts/nixos/wagoucorp/common/secrets.yaml                  # shared secrets
+sops hosts/nixos/wagoucorp/common/services/<name>/secrets.yaml  # per-service secrets
 # Or in Neovim (sops.nvim auto-decrypts):
-nvim hosts/nixos/wagoulab/common/services/<name>/secrets.yaml
+nvim hosts/nixos/wagoucorp/common/services/<name>/secrets.yaml
 ```
 
 ## Adding a new secret
 
 Shared secret (used by platform config or multiple services):
 
-1. Edit `hosts/nixos/wagoulab/common/secrets.yaml` with `sops` — add a new key-value pair
+1. Edit `hosts/nixos/wagoucorp/common/secrets.yaml` with `sops` — add a new key-value pair
 2. Declare it in `common/services/secrets.nix` under `sops.secrets`
 
 Per-service secret (used by one service):

@@ -3,9 +3,9 @@ title: "Network & AdGuard Home"
 weight: 60
 menu:
   main:
-    parent: wagoulab
+    parent: wagoucorp
     weight: 60
-aliases: ["/wagoulab/network.html"]
+aliases: ["/wagoulab/network/", "/wagoulab/network.html"]
 ---
 
 Canonical topology (diagram, DNS flows, routing tiers, ports, manual console state): [Topology](topology.md).

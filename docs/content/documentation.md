@@ -26,17 +26,17 @@ except:
 ## Anti-drift rules
 
 1. **One canonical home per fact.** Link, don't copy. Network facts live in
-   [Topology](wagoulab/topology.md); service facts in [Services](wagoulab/services.md);
-   secrets procedure in [Secrets](wagoulab/secrets.md); failover loop derives
+   [Topology](wagoucorp/topology.md); service facts in [Services](wagoucorp/services.md);
+   secrets procedure in [Secrets](wagoucorp/secrets.md); failover loop derives
    subdomains from `variables.nix` — never hand-list them anywhere.
 2. **Code is the source of truth** for IPs/subdomains (`prime/variables.nix`,
    `clone/variables.nix`), secret key names (top-level keys of each `secrets.yaml`),
    and service wiring (`common/services/<name>/default.nix`). Docs link to those
    files instead of restating values that can be read there.
 3. **Update docs in the same commit as the change.** Adding/removing a service:
-   update [Services](wagoulab/services.md) (checklist in
-   [Adding services & apps](wagoulab/adding-services.md)). Changing subdomains/IPs:
-   update [Topology](wagoulab/topology.md) in the same commit.
+   update [Services](wagoucorp/services.md) (checklist in
+   [Adding services & apps](wagoucorp/adding-services.md)). Changing subdomains/IPs:
+   update [Topology](wagoucorp/topology.md) in the same commit.
 4. **Build must stay green:** `hugo -s docs --gc --minify` plus an offline
    lychee link check over the built site run in CI on every PR touching
    docs or `.mise.toml`. Page frontmatter carries title/weight/menu
@@ -70,11 +70,11 @@ single fixed **Catppuccin (Mocha)** look — Hextra dark-only
 (`params.theme.default = "dark"`, `displayToggle = false`) with palette
 overrides in `docs/assets/css/custom.css`. The navbar logo and favicon are
 the WagouCorp SVGs mounted directly from
-`hosts/nixos/wagoulab/common/services/branding-assets/` (see
+`hosts/nixos/wagoucorp/common/services/branding-assets/` (see
 `[module.mounts]` in `docs/hugo.toml`). Site layout overrides in
 `docs/layouts/` adopt Hextra's `docs` templates (sidebar + breadcrumbs on
 content pages, sidebar rooted at the whole site) and `hugo.toml` defines
-navbar menus (Wagoulab dropdown + search); the homepage keeps Hextra's
+navbar menus (WagouCorp dropdown + search); the homepage keeps Hextra's
 home layout (no sidebar). To upgrade: bump the submodule tag and the
 `hugo` pin in `.mise.toml` together, recheck the layout overrides against
 the new Hextra docs templates, then rebuild. There is no print output.

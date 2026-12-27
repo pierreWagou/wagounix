@@ -3,9 +3,9 @@ title: "Failover"
 weight: 30
 menu:
   main:
-    parent: wagoulab
+    parent: wagoucorp
     weight: 30
-aliases: ["/wagoulab/failover.html"]
+aliases: ["/wagoulab/failover/", "/wagoulab/failover.html"]
 ---
 
 ## When primary dies (RTO: ~10-15 min once clone mirror exists; RPO: 24h files / 1h DB dumps)
@@ -21,7 +21,7 @@ aliases: ["/wagoulab/failover.html"]
    ```
 2. **Switch Cloudflare DNS** (canonical loop — run from repo root; derives every tunnel-routed name from `variables.nix`, service + Dokploy app subdomains; `dnsOnlySubdomains` are *not* tunnel names and are handled in steps 3–4):
    ```bash
-   subs=$(nix eval --raw --impure --expr 'let h = import ./hosts/nixos/wagoulab/prime/variables.nix; in builtins.concatStringsSep " " (h.serviceTunnelSubdomains ++ h.appTunnelSubdomains)')
+   subs=$(nix eval --raw --impure --expr 'let h = import ./hosts/nixos/wagoucorp/prime/variables.nix; in builtins.concatStringsSep " " (h.serviceTunnelSubdomains ++ h.appTunnelSubdomains)')
    for sub in $subs; do TUNNEL_FORCE_PROVISIONING_DNS=true cloudflared tunnel route dns wagou-clone "$sub.wagou.fr"; done
    ```
 3. **Switch direct A records** (`dnsOnlySubdomains`: `satisfactory.wagou.fr`, `mail.wagou.fr`, `mc.wagou.fr`) → backup's public IP. These are DNS-only A records in Cloudflare (grey cloud), not tunnel CNAMEs — `mc` got its specific A record on 2026-12-27 so it no longer falls through to the tunnel wildcard.
@@ -32,7 +32,7 @@ aliases: ["/wagoulab/failover.html"]
 
 ## When new primary arrives
 
-1. Install NixOS, deploy wagoulab config
+1. Install NixOS, deploy wagoucorp config
 2. Restore data from backup via Restic
 3. Switch Cloudflare DNS to wagou-prime: run the same canonical loop as step 2 above with `wagou-prime` instead of `wagou-clone`.
 4. Update game server A record and MX record → primary's public IP
@@ -60,7 +60,7 @@ The homeserver uses a **two-tier deployment model**:
 
 | Tier | What | Managed by | Container runtime | Config location |
 |---|---|---|---|---|
-| **Services** | Infrastructure & homelab services (Vaultwarden, Immich, Jellyfin, etc.) | NixOS / quadlet-nix | Podman | `hosts/nixos/wagoulab/common/services/<name>/` (dir per service, via `lib/web-service.nix`) |
+| **Services** | Infrastructure & homelab services (Vaultwarden, Immich, Jellyfin, etc.) | NixOS / quadlet-nix | Podman | `hosts/nixos/wagoucorp/common/services/<name>/` (dir per service, via `lib/web-service.nix`) |
 | **Apps** | User-built applications (creneau, future apps) | Dokploy | Docker (Swarm) | Dokploy UI + app repo `docker-compose.yml` |
 
 **Services** are declared in the wagounix flake and deployed via `nixos-rebuild switch`. They run as Podman containers on the shared `proxy` network, discovered by Traefik via Podman labels.
@@ -71,8 +71,8 @@ The homeserver uses a **two-tier deployment model**:
 
 Canonical tiers (service -> Traefik -> Podman, app -> Dokploy Traefik
 :9080, dnsOnly -> direct host ports) are documented in
-`docs/content/wagoulab/topology.md`. Both subdomain lists are
-defined per machine in `hosts/nixos/wagoulab/{prime,clone}/variables.nix`
+`docs/content/wagoucorp/topology.md`. Both subdomain lists are
+defined per machine in `hosts/nixos/wagoucorp/{prime,clone}/variables.nix`
 (keep them mirrored) and automatically wire up: Cloudflare Tunnel ingress
 rule, AdGuard Home DNS rewrite, and the NixOS Traefik router.
 

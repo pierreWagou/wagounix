@@ -3,9 +3,9 @@ title: "Adding services & apps"
 weight: 70
 menu:
   main:
-    parent: wagoulab
+    parent: wagoucorp
     weight: 70
-aliases: ["/wagoulab/adding-services.html"]
+aliases: ["/wagoulab/adding-services/", "/wagoulab/adding-services.html"]
 ---
 
 Dokploy is the PaaS layer for user-built applications. Access it at `https://apps.wagou.fr`.
@@ -44,7 +44,7 @@ Key principle: **same image, different env vars** — never separate Dockerfiles
 - **Docker image source** — not Git provider (avoids building on the server)
 - **Bind mounts** for persistent data (not named volumes) — easier to backup and inspect
 - **Persistent data** lives at `/var/lib/<appname>/` on the host
-- **To reset an app's DB**: `ssh wagoulab`, `rm /var/lib/<appname>/<db file>`, redeploy in Dokploy UI
+- **To reset an app's DB**: `ssh wagoucorp`, `rm /var/lib/<appname>/<db file>`, redeploy in Dokploy UI
 - **GHCR public images**: no registry registration needed in Dokploy — just use full image reference `ghcr.io/<owner>/<app>:<tag>`
 
 
@@ -85,7 +85,7 @@ Add `./<newservice>` to the imports in `common/services/default.nix`.
 
 ## Step 3 — Add subdomain to variables
 
-Add the subdomain to `serviceTunnelSubdomains` in **both** `hosts/nixos/wagoulab/prime/variables.nix` and `hosts/nixos/wagoulab/clone/variables.nix` (keep the lists mirrored):
+Add the subdomain to `serviceTunnelSubdomains` in **both** `hosts/nixos/wagoucorp/prime/variables.nix` and `hosts/nixos/wagoucorp/clone/variables.nix` (keep the lists mirrored):
 
 ```nix
 # in prime/variables.nix AND clone/variables.nix (keep mirrored):

@@ -4,14 +4,14 @@ keys:
   - &wagou-clone age1fqkxw5ly485yz6lpqw9v84hka764sy45xyrd53vx7grs4yvjud9sa4chjc
   - &wagou-mac age18v23tn027zu6zqs84hlh2sydteeuztnyamnrtzfdyhgp0rgxt4zqdwjwc3
 creation_rules:
-  - path_regex: hosts/nixos/wagoulab/common/secrets\.yaml$
+  - path_regex: hosts/nixos/wagoucorp/common/secrets\.yaml$
     key_groups:
       - age:
           - *admin
           - *wagou-prime
           - *wagou-clone
           - *wagou-mac
-  - path_regex: hosts/nixos/wagoulab/clone/secrets\.yaml$
+  - path_regex: hosts/nixos/wagoucorp/clone/secrets\.yaml$
     key_groups:
       - age:
           - *admin
@@ -20,7 +20,7 @@ creation_rules:
           - *wagou-mac
   # Per-service secrets, colocated with their service module.
   # Covers services/<name>/secrets.yaml at any depth.
-  - path_regex: hosts/nixos/wagoulab/common/services/.*/secrets\.yaml$
+  - path_regex: hosts/nixos/wagoucorp/common/services/.*/secrets\.yaml$
     key_groups:
       - age:
           - *admin

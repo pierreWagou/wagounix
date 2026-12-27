@@ -3,9 +3,9 @@ title: "Backup — Zerobyte + Restic"
 weight: 40
 menu:
   main:
-    parent: wagoulab
+    parent: wagoucorp
     weight: 40
-aliases: ["/wagoulab/backup.html"]
+aliases: ["/wagoulab/backup/", "/wagoulab/backup.html"]
 ---
 
 **Status (2026-12-27): LIVE on prime, local repo only.** UI: `https://backup.wagou.fr` (Authentik SSO — provider ID must be exactly `authentik`, app slug `zerobyte`; keep the local break-glass admin + download its recovery key to a password manager). Service: `common/services/zerobyte/` (quadlet via `mkWebService`, pinned image `ghcr.io/nicotsx/zerobyte:v0.47.1`, Renovate manual-review). Repo `wagou-prime-local` at `/var/lib/zerobyte/repositories/wagou-prime`. **Clone mirror NOT built** — clone is offline at parents' home; until an append-only `rest-server` mirror exists on clone, backups protect against mistakes/corruption on prime, not host/disk loss.

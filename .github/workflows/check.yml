@@ -48,5 +48,5 @@ jobs:
         with:
           name: wagounix
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      - name: Build wagoulab
-        run: nix build .#nixosConfigurations.wagoulab.config.system.build.toplevel --no-link
+      - name: Build wagoucorp
+        run: nix build .#nixosConfigurations.wagou-prime.config.system.build.toplevel .#nixosConfigurations.wagou-clone.config.system.build.toplevel --no-link

@@ -2,7 +2,7 @@
 
 # Pelican game server panel (https://pelican.dev) + Wings daemon.
 #
-# Architecture on wagoulab:
+# Architecture on wagoucorp:
 # - Panel: Podman quadlet container behind Traefik (play.wagou.fr via tunnel).
 #   SQLite quick-profile equivalent (no extra DB); APP_KEY auto-generates into
 #   /var/lib/pelican/panel/.env on first boot — back it up with the volume.

@@ -3,12 +3,12 @@ title: "Services"
 weight: 20
 menu:
   main:
-    parent: wagoulab
+    parent: wagoucorp
     weight: 20
-aliases: ["/wagoulab/services.html"]
+aliases: ["/wagoulab/services/", "/wagoulab/services.html"]
 ---
 
-Single canonical inventory for wagoulab. When adding or removing a service, update this
+Single canonical inventory for wagoucorp. When adding or removing a service, update this
 page in the same commit (see [Adding services & apps](adding-services.md)) — do not copy
 these tables into the skills or READMEs, link here instead. Subdomain tiers themselves
 live in `prime/variables.nix` / `clone/variables.nix` (mirrored); routing tiers and

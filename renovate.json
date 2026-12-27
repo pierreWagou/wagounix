@@ -12,7 +12,7 @@
     {
       "customType": "regex",
       "description": "Container images in Nix service files",
-      "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/**/*.nix"],
+      "managerFilePatterns": ["hosts/nixos/wagoucorp/common/services/**/*.nix"],
       "matchStrings": [
         "image\\s*=\\s*\"(?<depName>[^:\"$]+):(?<currentValue>[^@\"$]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\""
       ],
@@ -22,7 +22,7 @@
     {
       "customType": "regex",
       "description": "Immich version variable (drives both server and ML images)",
-      "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/immich/default.nix"],
+      "managerFilePatterns": ["hosts/nixos/wagoucorp/common/services/immich/default.nix"],
       "matchStrings": [
         "immichVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
       ],
@@ -32,7 +32,7 @@
     {
       "customType": "regex",
       "description": "Renovate CLI image in podman run command",
-      "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/renovate/default.nix"],
+      "managerFilePatterns": ["hosts/nixos/wagoucorp/common/services/renovate/default.nix"],
       "matchStrings": [
         "ghcr\\.io/renovatebot/renovate:(?<currentValue>[^\\s\"]+)"
       ],
@@ -42,7 +42,7 @@
     {
       "customType": "regex",
       "description": "Authentik version variable (drives both server and worker images)",
-      "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/authentik/default.nix"],
+      "managerFilePatterns": ["hosts/nixos/wagoucorp/common/services/authentik/default.nix"],
       "matchStrings": [
         "authentikVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
       ],
@@ -52,7 +52,7 @@
     {
       "customType": "regex",
       "description": "Jitsi component images share one version variable",
-      "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/jitsi/default.nix"],
+      "managerFilePatterns": ["hosts/nixos/wagoucorp/common/services/jitsi/default.nix"],
       "matchStrings": [
         "jitsiVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
       ],
@@ -63,7 +63,7 @@
     {
       "customType": "regex",
       "description": "Zulip server version variable",
-      "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/zulip/default.nix"],
+      "managerFilePatterns": ["hosts/nixos/wagoucorp/common/services/zulip/default.nix"],
       "matchStrings": [
         "zulipVersion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
       ],
@@ -74,7 +74,7 @@
     {
       "customType": "regex",
       "description": "Firecrawl API image variable (consumed via interpolation)",
-      "managerFilePatterns": ["hosts/nixos/wagoulab/common/services/firecrawl/default.nix"],
+      "managerFilePatterns": ["hosts/nixos/wagoucorp/common/services/firecrawl/default.nix"],
       "matchStrings": [
         "firecrawlImage\\s*=\\s*\"(?<depName>[^:\"$]+):(?<currentValue>[^@\"$]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\""
       ],
@@ -86,8 +86,8 @@
       "customType": "regex",
       "description": "Valkey image version in variables.nix (shared by immich-redis, authentik-redis, seafile-redis)",
       "managerFilePatterns": [
-        "hosts/nixos/wagoulab/prime/variables.nix",
-        "hosts/nixos/wagoulab/clone/variables.nix"
+        "hosts/nixos/wagoucorp/prime/variables.nix",
+        "hosts/nixos/wagoucorp/clone/variables.nix"
       ],
       "matchStrings": [
         "valkeyImage\\s*=\\s*\"(?<depName>[^:\"$]+):(?<currentValue>[^\"$]+)\""

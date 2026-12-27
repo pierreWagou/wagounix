@@ -95,12 +95,12 @@
             inputs.quadlet-nix.nixosModules.quadlet
             ./hosts/common
             ./hosts/nixos
-            ./hosts/nixos/wagoulab/common
-            ./hosts/nixos/wagoulab/prime
+            ./hosts/nixos/wagoucorp/common
+            ./hosts/nixos/wagoucorp/prime
           ];
           specialArgs = {
             inherit inputs;
-            host = import ./hosts/nixos/wagoulab/prime/variables.nix;
+            host = import ./hosts/nixos/wagoucorp/prime/variables.nix;
           };
         };
 
@@ -111,12 +111,12 @@
             inputs.quadlet-nix.nixosModules.quadlet
             ./hosts/common
             ./hosts/nixos
-            ./hosts/nixos/wagoulab/common
-            ./hosts/nixos/wagoulab/clone
+            ./hosts/nixos/wagoucorp/common
+            ./hosts/nixos/wagoucorp/clone
           ];
           specialArgs = {
             inherit inputs;
-            host = import ./hosts/nixos/wagoulab/clone/variables.nix;
+            host = import ./hosts/nixos/wagoucorp/clone/variables.nix;
           };
         };
 

@@ -1,11 +1,11 @@
 ---
-title: "Wagoulab"
+title: "WagouCorp"
 weight: 10
 menu:
   main:
-    identifier: wagoulab
+    identifier: wagoucorp
     weight: 10
-aliases: ["/wagoulab/index.html"]
+aliases: ["/wagoulab/", "/wagoulab/index.html"]
 ---
 
 NixOS homeserver running self-hosted services with network-wide ad blocking, secure remote access, and warm standby failover.
@@ -28,7 +28,7 @@ Tailscale DNS.
 | wagou-prime | Primary | `192.168.68.66` | `wagou-prime` | Active (re-verified 2026-12-27 over SSH: traefik/cloudflared/adguard/zerobyte active) |
 | wagou-clone | Backup | `192.168.68.62` | `wagou-clone` | Standby — offline at verification (Tailscale last seen ~106d earlier on 2026-12-27), containers disabled by default |
 
-Both machines share `wagoulab/common/` (services + shared secrets) — prime and clone differ only in their `prime/` vs `clone/` layer (`variables.nix`, `hardware.nix`). The clone disables all quadlet containers by default (`clone/services-disabled.nix`) and sits idle until failover.
+Both machines share `wagoucorp/common/` (services + shared secrets) — prime and clone differ only in their `prime/` vs `clone/` layer (`variables.nix`, `hardware.nix`). The clone disables all quadlet containers by default (`clone/services-disabled.nix`) and sits idle until failover.
 
 **Backup**: Zerobyte+Restic **live on prime since 2026-12-27** — daily per-service jobs (03:00 parallel) + hourly central DB dumps, local repo only; clone mirror pending (clone offline). Details/restore/gotchas: [Backup](backup.md). On primary failure, switch DNS CNAME to backup tunnel.
 
@@ -64,7 +64,7 @@ Canonical inventory (purpose, remote URL, and container port for every service, 
 ## Files
 
 ```
-hosts/nixos/wagoulab/                # Home server (prime + clone share common/)
+hosts/nixos/wagoucorp/                # Home server (prime + clone share common/)
 ├── common/                  # Shared config — services + shared secrets
 │   ├── default.nix          # Imports services/
 │   ├── secrets.yaml         # Shared sops-encrypted secrets
@@ -121,14 +121,14 @@ raw files under `/run/secrets/` as declared next to their consumer.
 ### Editing secrets
 
 ```bash
-sops hosts/nixos/wagoulab/common/secrets.yaml        # shared secrets
-sops hosts/nixos/wagoulab/common/services/<name>/secrets.yaml  # per-service secrets
+sops hosts/nixos/wagoucorp/common/secrets.yaml        # shared secrets
+sops hosts/nixos/wagoucorp/common/services/<name>/secrets.yaml  # per-service secrets
 ```
 
 Or in Neovim (sops.nvim auto-decrypts):
 
 ```bash
-nvim hosts/nixos/wagoulab/common/services/<name>/secrets.yaml
+nvim hosts/nixos/wagoucorp/common/services/<name>/secrets.yaml
 ```
 
 ### Adding a new secret
@@ -160,7 +160,7 @@ SSH is hardened — key-only authentication, no passwords, no root login.
 SSH config on Mac (`~/.ssh/config`, managed by chezmoi):
 
 ```
-Host wagoulab
+Host wagoucorp
     HostName 192.168.68.66
     User wagou
     IdentityFile ~/.ssh/id_ed25519_homeserver
@@ -199,12 +199,12 @@ subdomains to `appTunnelSubdomains`, raw TCP/UDP services to `dnsOnlySubdomains`
 
 | Action | Command |
 |---|---|
-| SSH into server | `ssh wagoulab` |
+| SSH into server | `ssh wagoucorp` |
 | Rebuild from GitHub | `sudo nixos-rebuild switch --flake github:pierreWagou/wagounix#wagou-prime --refresh` |
 | Check service status | `systemctl status <service>` |
 | View service logs | `journalctl -u <service> --no-pager -f` |
 | Stop/start a service | `sudo systemctl stop/start <service>` |
-| Edit secrets | `sops hosts/nixos/wagoulab/common/secrets.yaml` (shared) or `sops hosts/nixos/wagoulab/common/services/<name>/secrets.yaml` |
+| Edit secrets | `sops hosts/nixos/wagoucorp/common/secrets.yaml` (shared) or `sops hosts/nixos/wagoucorp/common/services/<name>/secrets.yaml` |
 | Test build locally | `nix eval .#nixosConfigurations.wagou-prime.config.system.build.toplevel.drvPath` |
 | AdGuard Home dashboard | `https://guard.wagou.fr` |
 | Homepage dashboard | `https://dash.wagou.fr` |

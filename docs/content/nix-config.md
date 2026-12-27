@@ -51,7 +51,7 @@ wagounix/
 │       ├── default.nix            # Imports configuration, packages
 │       ├── configuration.nix      # NixOS system config (SSH, auto-updates, users)
 │       ├── packages.nix           # NixOS-only packages (ghostty.terminfo, ventoy)
-│       └── wagoulab/              # Home server (x86_64-linux, prime + clone share common/)
+│       └── wagoucorp/              # Home server (x86_64-linux, prime + clone share common/)
 │           ├── common/            # Shared config — services, shared secrets
 │           │   ├── default.nix    # Imports services/
 │           │   ├── secrets.yaml   # Shared sops-encrypted secrets
@@ -104,10 +104,10 @@ wagou-prime = nixpkgs.lib.nixosSystem {
     inputs.quadlet-nix.nixosModules.quadlet # declarative Podman containers
     ./hosts/common              # common
     ./hosts/nixos               # platform
-    ./hosts/nixos/wagoulab/common  # shared services + shared secrets
-    ./hosts/nixos/wagoulab/prime   # primary: hardware.nix + variables
+    ./hosts/nixos/wagoucorp/common  # shared services + shared secrets
+    ./hosts/nixos/wagoucorp/prime   # primary: hardware.nix + variables
   ];
-  specialArgs = { inherit inputs; host = import ./hosts/nixos/wagoulab/prime/variables.nix; };
+  specialArgs = { inherit inputs; host = import ./hosts/nixos/wagoucorp/prime/variables.nix; };
 };
 
 wagou-clone = nixpkgs.lib.nixosSystem {
@@ -116,10 +116,10 @@ wagou-clone = nixpkgs.lib.nixosSystem {
     inputs.quadlet-nix.nixosModules.quadlet
     ./hosts/common
     ./hosts/nixos
-    ./hosts/nixos/wagoulab/common  # same shared services
-    ./hosts/nixos/wagoulab/clone   # backup: hardware.nix + variables + services-disabled.nix
+    ./hosts/nixos/wagoucorp/common  # same shared services
+    ./hosts/nixos/wagoucorp/clone   # backup: hardware.nix + variables + services-disabled.nix
   ];
-  specialArgs = { inherit inputs; host = import ./hosts/nixos/wagoulab/clone/variables.nix; };
+  specialArgs = { inherit inputs; host = import ./hosts/nixos/wagoucorp/clone/variables.nix; };
 };
 ```
 
@@ -227,18 +227,18 @@ Darwin hosts are flat dirs under `hosts/darwin/` (no layer level): `wagou-mac/`,
 
 # Adding a new NixOS host
 
-Wagoulab hosts share `hosts/nixos/wagoulab/common/` (services + shared secrets). A new machine in the pair is a thin layer:
+WagouCorp hosts share `hosts/nixos/wagoucorp/common/` (services + shared secrets). A new machine in the pair is a thin layer:
 
-1. Create `hosts/nixos/wagoulab/<name>/variables.nix` (hostname, IPs, tunnel ID — mirror `serviceTunnelSubdomains` / `appTunnelSubdomains` / `dnsOnlySubdomains` from its sibling)
-2. Create `hosts/nixos/wagoulab/<name>/default.nix` importing `hardware.nix` and `../common` (plus `services-disabled.nix` if it should idle like the clone)
-3. Create `hosts/nixos/wagoulab/<name>/hardware.nix` (from `nixos-generate-config` on the target machine)
+1. Create `hosts/nixos/wagoucorp/<name>/variables.nix` (hostname, IPs, tunnel ID — mirror `serviceTunnelSubdomains` / `appTunnelSubdomains` / `dnsOnlySubdomains` from its sibling)
+2. Create `hosts/nixos/wagoucorp/<name>/default.nix` importing `hardware.nix` and `../common` (plus `services-disabled.nix` if it should idle like the clone)
+3. Create `hosts/nixos/wagoucorp/<name>/hardware.nix` (from `nixos-generate-config` on the target machine)
 4. Add a `nixosConfigurations.<hostname>` entry in `flake.nix` following the prime/clone pattern above
 
-For a brand-new unrelated NixOS host (not part of wagoulab): create `hosts/nixos/<hostname>/{default.nix,variables.nix,hardware.nix}` and add a `nixosConfigurations.<hostname>` entry.
+For a brand-new unrelated NixOS host (not part of wagoucorp): create `hosts/nixos/<hostname>/{default.nix,variables.nix,hardware.nix}` and add a `nixosConfigurations.<hostname>` entry.
 
-# Adding a new NixOS service (wagoulab)
+# Adding a new NixOS service (wagoucorp)
 
-Services live in `hosts/nixos/wagoulab/common/services/<name>/` — one dir per service with `default.nix` (+ `secrets.yaml` if it needs secrets), built with the `lib/web-service.nix` helpers (`mkWebService`, `mkPostgres`, `mkValkey`). See [Adding services & apps](wagoulab/adding-services.md) for the full walkthrough. Summary:
+Services live in `hosts/nixos/wagoucorp/common/services/<name>/` — one dir per service with `default.nix` (+ `secrets.yaml` if it needs secrets), built with the `lib/web-service.nix` helpers (`mkWebService`, `mkPostgres`, `mkValkey`). See [Adding services & apps](wagoucorp/adding-services.md) for the full walkthrough. Summary:
 
 1. Create `common/services/<name>/default.nix` using `ws.mkWebService { name, subdomain, image, port, ... }`
 2. Import `./<name>` in `common/services/default.nix`

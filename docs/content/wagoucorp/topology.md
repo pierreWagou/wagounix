@@ -3,14 +3,14 @@ title: "Network topology"
 weight: 10
 menu:
   main:
-    parent: wagoulab
+    parent: wagoucorp
     weight: 10
-aliases: ["/wagoulab/topology.html"]
+aliases: ["/wagoulab/topology/", "/wagoulab/topology.html"]
 ---
 
 This file is the **single canonical description** of the home network: machines,
 addresses, DNS resolution, HTTP routing, Tailscale, and port forwarding. Other
-documents (`docs/content/wagoulab/_index.md`, `AGENTS.md`, agent skills in `.agents/skills/`)
+documents (`docs/content/wagoucorp/_index.md`, `AGENTS.md`, agent skills in `.agents/skills/`)
 link here instead of duplicating it. Factual machine-readable sources remain
 `prime/variables.nix` / `clone/variables.nix` (IPs, subdomain lists) and the
 service modules linked in [Sources](#sources); update this file when they change.
@@ -200,4 +200,4 @@ Not in NixOS config; changes here must be reflected above:
 | Firewall / published ports | `common/services/firewall.nix` |
 | Traefik entrypoints, Dokploy forward | `common/services/traefik/default.nix` |
 | Pelican panel/Wings/game ports | `common/services/pelican/default.nix` |
-| Failover operations | `docs/content/wagoulab/failover.md` |
+| Failover operations | `docs/content/wagoucorp/failover.md` |
