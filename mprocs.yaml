@@ -1,0 +1,3 @@
+procs:
+  mdbook:
+    cmd: ["mdbook", "serve", "docs"]

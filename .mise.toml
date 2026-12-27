@@ -1,5 +1,10 @@
 [tools]
 mdbook = "0.5.4"
+mprocs = "0.7"
+
+[tasks.mprocs]
+description = "Run local processes from mprocs.yaml (mdbook serve first)"
+run = "mprocs"
 
 [hooks]
 enter = "test -f .git/hooks/pre-commit || nix develop --command true 2>/dev/null"

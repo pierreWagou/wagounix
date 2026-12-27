@@ -39,10 +39,14 @@ rather than in the Nix devShell — Nix stays for system configs, sops/hooks,
 and formatting. Install once, then build/preview:
 
 ```bash
-mise install                      # installs tools pinned in .mise.toml (mdbook)
+mise install                      # installs tools pinned in .mise.toml (mdbook, mprocs)
 mise exec -- mdbook build docs    # output in docs/book/
 mise exec -- mdbook serve docs    # local preview with reload
+mise run mprocs                   # same preview under mprocs (mprocs.yaml, mdbook first)
 ```
+
+In a mise-activated shell the pinned tools are on `PATH` directly (`mdbook`,
+`mprocs`), which is how the `mprocs.yaml` process commands invoke them.
 
 Book config is `docs/book.toml`; navigation is `docs/src/SUMMARY.md`. Mermaid
 blocks render client-side (see `docs/mermaid-init.js`).
