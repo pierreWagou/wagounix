@@ -51,6 +51,12 @@ hugo -s docs --gc --minify            # output in docs/public/
 mise run mprocs                       # local preview (mprocs.yaml: hugo serve first)
 ```
 
+Local preview passes `--baseURL http://localhost:1313/` (in `mprocs.yaml`):
+the production `baseURL` contains the `/wagounix/` project path, so a plain
+`hugo serve -s docs` would 404 at `http://localhost:1313/` and only serve
+under `/wagounix/`. With the flag, the homepage is at
+`http://localhost:1313/`.
+
 Site config is `docs/hugo.toml`; the Hextra theme is vendored as a git
 submodule at `docs/themes/hextra` (pinned to a release tag). Theme is a
 single fixed **Catppuccin (Mocha)** look — Hextra dark-only

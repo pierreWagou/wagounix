@@ -1,5 +1,6 @@
 baseURL = "https://pierrewagou.github.io/wagounix/"
 title = "Wagounix"
+
 theme = "hextra"
 defaultContentLanguage = "en"
 disableKinds = ["taxonomy", "term"]
@@ -27,3 +28,4 @@ target = "content"
 [[module.mounts]]
 source = "../README.md"
 target = "content/_index.md"
+

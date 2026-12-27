@@ -1,3 +1,3 @@
 procs:
   hugo:
-    cmd: ["hugo", "serve", "-s", "docs"]
+    cmd: ["hugo", "serve", "-s", "docs", "--baseURL", "http://localhost:1313/"]
