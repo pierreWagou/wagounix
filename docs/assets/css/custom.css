@@ -54,6 +54,16 @@ h2 {
   color: #1e1e2e;
 }
 
+/* README badges: keep shields.io / workflow badges inline. Tailwind
+   preflight makes every img block-level (centered auto margins from
+   Hextra typography), which stacks the one-paragraph badge row vertically. */
+.content img[src*="shields.io"],
+.content img[src*="badge.svg"] {
+  display: inline;
+  margin: 0 0.25rem;
+  vertical-align: middle;
+}
+
 /* Hide Hextra's sticky back-to-top strip in the TOC rail: its container
    (border, padding, hardcoded #111 upward shadow) renders as an empty
    black box under short TOCs. */
