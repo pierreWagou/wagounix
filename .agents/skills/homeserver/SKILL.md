@@ -16,37 +16,19 @@ Domain: `wagou.fr` (registered at OVH, DNS managed by Cloudflare)
 
 Both machines share `wagoulab/common/` (services + shared secrets) via the wagounix flake — prime and clone differ only in their `hosts/nixos/wagoulab/{prime,clone}/` layer (`variables.nix`, `hardware.nix`). The clone disables all quadlet containers by default (`clone/services-disabled.nix`) and sits idle until failover.
 
+> **Canonical network topology:** diagram, DNS flows, routing tiers, ports, and manual Tailscale/Cloudflare/Deco state live in `hosts/nixos/wagoulab/common/TOPOLOGY.md`. Link there; do not duplicate topology facts in this skill.
+
 ## Primary/Backup Architecture
 
-```
-                              Cloudflare DNS
-                          *.wagou.fr → CNAME
-                              ┌──────┴──────┐
-                              │             │
-                    wagou-prime tunnel  wagou-clone tunnel
-                    (when primary      (currently active)
-                     is live)
-                              │             │
-              ┌───────────────┤             ├───────────────┐
-              │    Tailscale  │             │    Tailscale  │
-              │   (encrypted) │             │   (encrypted) │
-              └───────┬───────┘             └───────┬───────┘
-                      │                             │
-         ┌────────────▼────────────┐   ┌────────────▼────────────┐
-         │    Primary (wagou-prime)│   │    Backup (wagou-clone) │
-         │    192.168.68.66        │   │    192.168.68.62        │
-         │    All services running │   │    Services idle (disabled)│
-         │    Restic backup source │◄──┤    Restic repository     │
-         └─────────────────────────┘   │    (warm standby)        │
-                                       └─────────────────────────┘
-```
+Canonical diagram and current status (prime active, clone standby offline,
+each behind its own Cloudflare tunnel, restic designed-not-implemented):
+`hosts/nixos/wagoulab/common/TOPOLOGY.md`.
+
 
 ### How it works
 
-- **Primary** pushes hourly Restic backups (including database dumps) to the backup machine via SSH
-- After each backup, the backup machine **restores** the snapshot to regular files so services can read them
-- **File-based data** (Vaultwarden, Immich uploads, Seafile, HA) is always current on backup
-- **Database data** (Immich, Authentik, Seafile) is restored from dumps on each hourly cycle
+- **Restic prime → clone is designed but NOT implemented** in the NixOS config as of 2026-12-25 (no restic binary/timer/unit on prime — see TOPOLOGY.md). The Backup Strategy section below is the intended design/manual procedure, not a live hourly job
+- **By design (when implemented):** file-based data (Vaultwarden, Immich uploads, Seafile, HA) would be copied to backup, and database data (Immich, Authentik, Seafile) restored from hourly dumps — until a restic module/timer exists in `common/services/`, treat clone data as stale
 - On primary failure: switch DNS CNAME to backup tunnel → services are live on backup machine
 
 ### Cloudflare Tunnel naming
@@ -56,7 +38,7 @@ Both machines share `wagoulab/common/` (services + shared secrets) via the wagou
 | `wagou-prime` | `ca26559c-2858-4c78-867e-41e3c19edb52` | Primary | Active when primary is live |
 | `wagou-clone` | `b1054c2d-9146-421d-9beb-4efe75a4b25f` | Backup | Active during failover |
 
-DNS CNAME records currently point to wagou-clone (backup is live). When primary arrives, CNAMEs switch to wagou-prime.
+DNS CNAME records point to whichever tunnel is active. Verified 2026-12-25: wagou-prime is active (`cloudflared`/`traefik`/`adguard` running on prime, clone offline) — see TOPOLOGY.md for current status.
 
 IMPORTANT: `cloudflared tunnel route dns` creates individual CNAME records per hostname, not wildcards. A wildcard `*.wagou.fr` CNAME exists but specific records take precedence. During failover, update all individual CNAMEs:
 ```bash
@@ -78,7 +60,7 @@ Defined in `hosts/nixos/wagoulab/prime/variables.nix` and `hosts/nixos/wagoulab/
 
 ## Backup Strategy
 
-Restic backups run **hourly** from primary to backup machine via SSH. After each backup, the backup machine **restores** the snapshot to regular files so services can run on current data.
+**Status (2026-12-25): designed, not implemented in the NixOS config** — no restic binary, timer, or unit exists on wagou-prime (see `hosts/nixos/wagoulab/common/TOPOLOGY.md` → Failover and backup status). The hourly design below (SSH push prime → clone, restore-after-backup on clone) is the intended procedure when implemented.
 
 ### What's backed up
 
@@ -196,15 +178,13 @@ The homeserver uses a **two-tier deployment model**:
 
 ### Routing architecture
 
-```
-serviceTunnelSubdomains  →  NixOS Traefik → Podman container (direct)
-appTunnelSubdomains      →  NixOS Traefik → Dokploy Traefik (127.0.0.1:9080) → Docker container
-```
+Canonical tiers (service -> Traefik -> Podman, app -> Dokploy Traefik
+:9080, dnsOnly -> direct host ports) are documented in
+`hosts/nixos/wagoulab/common/TOPOLOGY.md`. Both subdomain lists are
+defined per machine in `hosts/nixos/wagoulab/{prime,clone}/variables.nix`
+(keep them mirrored) and automatically wire up: Cloudflare Tunnel ingress
+rule, AdGuard Home DNS rewrite, and the NixOS Traefik router.
 
-Both lists are defined per machine in `hosts/nixos/wagoulab/{prime,clone}/variables.nix` (keep them mirrored). Adding a subdomain to either list automatically wires up:
-- Cloudflare Tunnel ingress rule
-- AdGuard Home DNS rewrite
-- NixOS Traefik router (either direct or forwarded to Dokploy)
 
 ### Container runtimes
 
@@ -440,54 +420,18 @@ Per-service secret (used by one service):
 
 ## Network configuration
 
-### Router (TP-Link Deco)
+Canonical: router (Deco) settings, DNS resolution flow per scenario,
+Tailscale console state (global nameserver `100.97.36.56` + Override ON,
+split `wagou.fr` redundant, per-device opt-out on alan-mac), and domain
+setup are documented in `hosts/nixos/wagoulab/common/TOPOLOGY.md`
+(relative: `../../../hosts/nixos/wagoulab/common/TOPOLOGY.md`). Do not
+restate them here.
 
-| Setting | Value |
-|---|---|
-| DHCP DNS server (IPv4) | `192.168.68.66` (Beelink) |
-| Internet Connection DNS (IPv4) | `192.168.68.66` (primary), `1.1.1.1` (fallback) |
-| Internet Connection DNS (IPv6) | Beelink's IPv6 (primary), `2606:4700:4700::1111` (fallback) |
-| IPv6 | Enabled |
-| DHCP reservation | Beelink MAC -> `192.168.68.66` |
+UDP GRO optimization (unchanged): a systemd oneshot service
+(`tailscale-ethtool`) runs on boot to enable UDP GRO forwarding on the
+physical NIC (`enp170s0`), improving subnet router throughput. See
+`services/tailscale.nix`.
 
-### DNS behavior
-
-| Scenario | Resolution path |
-|---|---|
-| `*.wagou.fr` (remote, no Tailscale) | Cloudflare DNS -> Cloudflare Tunnel -> Beelink (HTTPS) |
-| `*.wagou.fr` (remote, Tailscale) | Split DNS -> AdGuard Home (`100.97.36.56:53`) -> `192.168.68.66` -> Tailscale subnet route -> Traefik (direct HTTPS) |
-| `*.wagou.fr` (local devices) | AdGuard Home rewrite -> `192.168.68.66` (direct HTTPS, bypasses Cloudflare) |
-| Ad/tracker domains (local) | AdGuard Home -> blocked (`0.0.0.0`) |
-| Everything else | AdGuard Home -> upstream DoH (Cloudflare/Google) -> Internet |
-
-### Tailscale DNS (split DNS)
-
-> Human-readable documentation: see `hosts/nixos/wagoulab/common/README.md` -> "Tailscale (remote access)" section.
-
-Tailscale is configured with **split DNS** in the admin console (admin.tailscale.com -> DNS):
-- Domain `wagou.fr` uses custom nameserver `100.97.36.56` (Beelink's Tailscale IP)
-- "Override local DNS" is **disabled** (so work network DNS still resolves corporate domains)
-
-This means when Tailscale is connected:
-- `*.wagou.fr` queries go to AdGuard Home via Tailscale -> resolves to `192.168.68.66` -> routed via subnet tunnel -> Traefik
-- All other DNS queries use the local network's DNS (no conflict with corporate VPN/DNS)
-- Ad blocking only applies to `wagou.fr` resolution when remote (not global)
-
-The specific IP bindings in `adguardhome.nix` (`serverIP:53`, `tailscaleIP:53`, `127.0.0.1:53`) ensure AdGuard responds on LAN, Tailscale, and localhost. Port 53 on the host is mapped to port 5353 inside the container to avoid conflicts with Podman's aardvark-dns. The firewall explicitly allows port 53 on the `tailscale0` interface.
-
-### UDP GRO optimization
-
-A systemd oneshot service (`tailscale-ethtool`) runs on boot to enable UDP GRO forwarding on the physical NIC (`enp170s0`), improving subnet router throughput. See `services/tailscale.nix`.
-
-### Domain setup
-
-| Component | Provider |
-|---|---|
-| Domain registrar | OVH (`wagou.fr`) |
-| DNS | Cloudflare (OVH nameservers pointed to Cloudflare) |
-| TLS certificates | Let's Encrypt (wildcard via DNS-01, Cloudflare DNS) |
-| Email | OVH Zimbra (MX records in Cloudflare) |
-| Bare domain redirect | Cloudflare redirect rule: `wagou.fr` -> `https://dash.wagou.fr` (configured in Cloudflare dashboard, not in NixOS) |
 
 ## AdGuard Home configuration
 

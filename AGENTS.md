@@ -7,7 +7,7 @@ Declarative Nix flake for macOS (`nix-darwin`) + NixOS. Source of truth: `~/Proj
 - `flake.nix` — all inputs, `darwinConfigurations` (`wagou-mac`, `alan-mac` / `aarch64-darwin`), `nixosConfigurations` (`wagou-prime`, `wagou-clone` / `x86_64-linux`), `checks`, `devShells`
 - `hosts/common/` — cross-platform (packages, fonts, users)
 - `hosts/darwin/` — macOS platform + `personal/` / `alan-mac/` layers + per-host `<layer>/<host>/{default.nix,variables.nix}`
-- `hosts/nixos/wagoulab/{common,prime,clone}/` — server config, `variables.nix` per machine (`prime`/`clone`), shared `common/services/<name>/` (one dir per service: `default.nix` + `secrets.yaml` via `lib/web-service.nix`)
+- `hosts/nixos/wagoulab/{common,prime,clone}/` — server config, `variables.nix` per machine (`prime`/`clone`), shared `common/services/<name>/` (one dir per service: `default.nix` + `secrets.yaml` via `lib/web-service.nix`); `common/TOPOLOGY.md` is the canonical network topology doc (diagram, DNS/routing flows, ports, manual console/router state) — link there, don't duplicate topology in other docs
 - `lib/checks.nix`, `lib/devshell.nix` — `nix flake check` + dev shell
 - `.sops.yaml` — age keys + encryption rules; `.mise.toml` — auto-enters `nix develop` on `cd` (installs git hooks)
 
@@ -18,7 +18,7 @@ Module layering per host: `hosts/common` → platform (`hosts/darwin` or `hosts/
 Detailed references live in `.agents/skills/`. Load them before non-trivial work:
 
 - `nix-config` — repo structure, module wiring, adding packages/hosts/settings, Nix patterns, dev workflow
-- `homeserver` — `wagoulab` services, secrets, DNS/Traefik/Cloudflare Tunnel, backups/failover, troubleshooting
+- `homeserver` — `wagoulab` services, secrets, DNS/Traefik/Cloudflare Tunnel, backups/failover, troubleshooting (topology facts: `hosts/nixos/wagoulab/common/TOPOLOGY.md`, canonical)
 
 `AGENTS.md` is the index; skills are authoritative on their topics. Don't duplicate them here.
 

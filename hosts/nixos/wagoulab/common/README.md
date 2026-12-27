@@ -4,22 +4,25 @@ NixOS homeserver running self-hosted services with network-wide ad blocking, sec
 
 ## Architecture
 
-```
-Remote access:  Browser -> Cloudflare (HTTPS) -> Tunnel (encrypted) -> Traefik (HTTPS :443) -> Service/App
-Remote access:  SSH/LAN -> Tailscale (WireGuard) -> Subnet router -> LAN
-Local access:   Browser -> AdGuard Home (*.wagou.fr -> serverIP) -> Traefik (HTTPS :443) -> Service/App
-```
+Canonical network topology — diagram, DNS flows, routing tiers, ports, and
+the manual console/router state — lives in [TOPOLOGY.md](TOPOLOGY.md). Link
+there instead of duplicating it here.
+
+Short version: remote browser → Cloudflare → Tunnel → Traefik → service;
+LAN/Tailscale → AdGuard rewrite → Traefik directly; Tailscale subnet router
+advertises the LAN and supplies global DNS (AdGuard) to clients that accept
+Tailscale DNS.
 
 ## Primary/Backup Setup
 
 | Machine | Role | IP | Tunnel | Status |
 |---|---|---|---|---|
-| wagoulab | Primary | `192.168.68.66` | `wagou-prime` | Pending (new hardware arriving) |
-| wagou-clone | Backup | `192.168.68.62` | `wagou-clone` | Live |
+| wagou-prime | Primary | `192.168.68.66` | `wagou-prime` | Active (verified 2026-12-25) |
+| wagou-clone | Backup | `192.168.68.62` | `wagou-clone` | Standby — offline at verification, containers disabled by default |
 
 Both machines share `wagoulab/common/` (services + shared secrets) — prime and clone differ only in their `prime/` vs `clone/` layer (`variables.nix`, `hardware.nix`). The clone disables all quadlet containers by default (`clone/services-disabled.nix`) and sits idle until failover.
 
-**Backup**: Restic hourly from primary → backup machine. After each backup, backup restores snapshot to regular files. On primary failure, switch DNS CNAME to backup tunnel.
+**Backup**: Restic prime → clone is designed but **not implemented** in the NixOS config as of 2026-12-25 — see [TOPOLOGY.md](TOPOLOGY.md#failover-and-backup-status). On primary failure, switch DNS CNAME to backup tunnel.
 
 **Failover** (~10-15 min): Restore DB dumps → switch DNS → switch game server A record → switch MX record → verify.
 
@@ -184,52 +187,12 @@ nvim hosts/nixos/wagoulab/common/services/<name>/secrets.yaml
 
 ## Network setup
 
-### Router configuration (TP-Link Deco)
-
-| Setting | Value |
-|---|---|
-| DHCP DNS server (IPv4) | `192.168.68.66` (Beelink) |
-| Internet Connection DNS (IPv4) | `192.168.68.66` (primary), `1.1.1.1` (fallback) |
-| Internet Connection DNS (IPv6) | Beelink's IPv6 (primary), `2606:4700:4700::1111` (fallback) |
-| IPv6 | Enabled |
-| DHCP reservation | Beelink MAC -> `192.168.68.66` |
-
-### DNS resolution flow
-
-| Query | Resolution |
-|---|---|
-| `*.wagou.fr` (remote, no Tailscale) | Cloudflare DNS -> Cloudflare Tunnel -> Beelink |
-| `*.wagou.fr` (remote, Tailscale) | Split DNS -> AdGuard Home (`100.97.36.56:53`) -> `192.168.68.66` -> Tailscale subnet -> Traefik |
-| `*.wagou.fr` (local devices) | AdGuard Home rewrite -> `192.168.68.66` (direct HTTPS, bypasses Cloudflare) |
-| Ad/tracker domains | AdGuard Home -> blocked (`0.0.0.0`) |
-| Everything else | AdGuard Home -> Cloudflare/Google DoH -> Internet |
-
-### Tailscale (remote access)
-
-Tailscale runs as a native NixOS service (subnet router) with IP `100.97.36.56`. It advertises `192.168.68.0/24`, giving remote devices access to the entire home LAN via WireGuard.
-
-**Split DNS** is configured in the Tailscale admin console (admin.tailscale.com -> DNS):
-- Domain `wagou.fr` -> custom nameserver `100.97.36.56`
-- "Override local DNS" is **disabled** (preserves work/corporate DNS resolution)
-
-This means when connected to Tailscale from outside:
-- `*.wagou.fr` resolves via AdGuard Home -> `192.168.68.66` -> routed through Tailscale subnet -> Traefik (bypasses Cloudflare, direct path)
-- SSH to `192.168.68.66` works from anywhere
-- All other DNS uses the local network's resolver (no conflict with corporate VPN)
-- Ad blocking applies only to `wagou.fr` domains when remote
-
-**Performance:** A systemd oneshot (`tailscale-ethtool`) enables UDP GRO forwarding on `enp170s0` at boot for improved subnet routing throughput.
-
-### Domain
-
-| Component | Provider |
-|---|---|
-| Registrar | OVH (`wagou.fr`) |
-| DNS | Cloudflare (nameservers pointed from OVH) |
-| TLS certificates | Let's Encrypt (wildcard via DNS-01, Cloudflare DNS) |
-| Email | OVH Zimbra (MX records in Cloudflare) |
-| Tunnel | Cloudflare Zero Trust |
-| Bare domain redirect | `wagou.fr` -> `https://dash.wagou.fr` (Cloudflare redirect rule, not in NixOS) |
+Router (Deco) configuration, DNS resolution flow, Tailscale (subnet router +
+global DNS override), and domain setup are documented canonically in
+[TOPOLOGY.md](TOPOLOGY.md#dns-resolution) and
+[TOPOLOGY.md](TOPOLOGY.md#router-deco-manual-config). Do not duplicate them
+here — this section previously claimed "Override local DNS is disabled",
+which no longer matches the Tailscale console.
 
 ## SSH access
 
