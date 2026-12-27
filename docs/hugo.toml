@@ -14,13 +14,13 @@ default = "dark"
 displayToggle = false
 
 [params.navbar]
-displayTitle = false
+displayTitle = true
 width = "full"
 
 [params.navbar.logo]
-path = "images/logo.svg"
-dark = "images/logo.svg"
-width = 113
+path = "favicon.svg"
+dark = "favicon.svg"
+width = 28
 height = 28
 
 [params.editURL]
@@ -40,9 +40,6 @@ target = "content"
 source = "../README.md"
 target = "content/_index.md"
 # WagouCorp brand assets (single source: branding-assets master files)
-[[module.mounts]]
-source = "../hosts/nixos/wagoulab/common/services/branding-assets/logo.svg"
-target = "static/images/logo.svg"
 [[module.mounts]]
 source = "../hosts/nixos/wagoulab/common/services/branding-assets/favicon.svg"
 target = "static/favicon.svg"
