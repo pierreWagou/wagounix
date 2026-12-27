@@ -28,4 +28,3 @@ target = "content"
 [[module.mounts]]
 source = "../README.md"
 target = "content/_index.md"
-
