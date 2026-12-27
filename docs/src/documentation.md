@@ -7,9 +7,13 @@ Markdown in `docs/src/` and published to GitHub Pages on every push to `main`
 - `AGENTS.md` — agent index (conventions, gotchas). Agents load it from the repo root.
 - `.agents/skills/*/SKILL.md` — agent entrypoints. They keep only agent-critical
   rules and link here for canonical reader docs; do not copy book content back into them.
-- The root `README.md` (the only README in the repo) — a short landing page
-  linking here. All other reader docs live only in this book under
-  `docs/src/`; there are no copies or stubs under `hosts/`.
+- The root `README.md` (the only README in the repo) — it is also this book's
+  homepage: `docs/src/index.md` is a one-line mdBook include directive
+  referencing `../../README.md`, so the GitHub landing page and the book
+  homepage are one file. Its links are
+  absolute GitHub/Pages URLs so they resolve in both contexts. All other
+  reader docs live only in this book under `docs/src/`; there are no copies
+  or stubs under `hosts/`.
 
 ## Anti-drift rules
 

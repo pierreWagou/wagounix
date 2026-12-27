@@ -3,7 +3,7 @@
 ![header](https://capsule-render.vercel.app/api?type=waving&height=220&color=0:cba6f7,25:b4befe,50:89dceb,75:f5c2e7,100:f38ba8&text=Wagounix&fontSize=60&fontColor=11111b&desc=one%20flake%20to%20rule%20them%20all&descSize=18&descAlignY=62&descAlign=50&fontAlignY=38&animation=fadeIn&fontAlign=50)
 
 [![Check](https://github.com/pierreWagou/wagounix/actions/workflows/check.yml/badge.svg)](https://github.com/pierreWagou/wagounix/actions/workflows/check.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/pierreWagou/wagounix/blob/main/LICENSE)
 ![Nix Flake](https://img.shields.io/badge/Nix-Flake-5277C3?logo=nixos&logoColor=white)
 ![nix-darwin](https://img.shields.io/badge/nix--darwin-macOS-000000?logo=apple&logoColor=white)
 ![NixOS](https://img.shields.io/badge/NixOS-Linux-5277C3?logo=nixos&logoColor=white)
@@ -23,17 +23,20 @@ overrides:
 ## Documentation
 
 Full documentation is an [mdBook](https://rust-lang.github.io/mdBook/) built
-from [`docs/src/`](docs/src/index.md) and published to GitHub Pages on push to
-`main`:
+from [`docs/src/`](https://github.com/pierreWagou/wagounix/tree/main/docs/src)
+and published to GitHub Pages on push to `main`. This README is included as
+the book's homepage (`docs/src/index.md`), so this file is the single source
+for both places:
 
 - **Online:** <https://pierrewagou.github.io/wagounix/>
-- **Source:** [`docs/src/index.md`](docs/src/index.md) — wagoulab services,
-  topology, failover, backups, secrets, flake/host reference
+- **Other pages:** `docs/src/` — wagoulab services, topology, failover,
+  backups, secrets, flake/host reference
 - **Preview locally:** `mise exec -- mdbook serve docs`
 
-Agent instructions stay in [`AGENTS.md`](AGENTS.md) and
-[`.agents/skills/`](.agents/skills/) and link to the book instead of
-duplicating it.
+Agent instructions stay in
+[`AGENTS.md`](https://github.com/pierreWagou/wagounix/blob/main/AGENTS.md) and
+[`.agents/skills/`](https://github.com/pierreWagou/wagounix/tree/main/.agents/skills)
+and link to the book instead of duplicating it.
 
 ## Quick reference
 
@@ -64,4 +67,4 @@ configurations on push to `main` and on PRs.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/pierreWagou/wagounix/blob/main/LICENSE)
