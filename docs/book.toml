@@ -11,3 +11,6 @@ theme = "theme"
 default-theme = "catppuccin"
 preferred-dark-theme = "catppuccin"
 additional-js = ["mermaid-init.js"]
+
+[output.html.print]
+enable = false
