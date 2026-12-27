@@ -48,7 +48,6 @@ rec {
     "disk"
     "assets"
     "mailbox"
-    "ai"
     "docs"
     "crawl"
     "pantone"

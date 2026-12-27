@@ -28,7 +28,6 @@ _: {
     ./branding.nix
     ./dokploy
     ./stalwart
-    ./omnigent
     ./zulip
     ./jitsi
     ./pelican

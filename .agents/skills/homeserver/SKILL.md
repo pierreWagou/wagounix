@@ -242,7 +242,6 @@ IMPORTANT: AdGuard Home DNS is published on specific IPs (`192.168.68.66`, Tails
 | OnlyOffice | `services/onlyoffice/` | 80 (Podman network) | internal (Seafile integration) |
 | Penpot | `services/penpot/` | 9001 (Podman network) | `https://pantone.wagou.fr` |
 | Stalwart Mail | `services/stalwart/` | 8080 (Podman network) | `https://mailbox.wagou.fr` |
-| OmniGent | `services/omnigent/` | 8000 (Podman network) | `https://ai.wagou.fr` |
 | Firecrawl | `services/firecrawl/` | 3002 (Podman network) | `https://crawl.wagou.fr` |
 | Satisfactory | `services/satisfactory.nix` | host networking (UDP/TCP 7777, 8888) | `satisfactory.wagou.fr` (DNS-only, no HTTPS) |
 | Branding (imgproxy) | `services/branding.nix` | 8080 (Podman network) | `https://assets.wagou.fr` |
@@ -293,7 +292,6 @@ One dir per service — `<name>/default.nix` (+ `<name>/secrets.yaml` if it need
 | `onlyoffice/` | Document server (Seafile integration) |
 | `penpot/` | Design & prototyping (frontend + backend + PostgreSQL + Valkey) |
 | `stalwart/` | Email server (LDAP auth via Authentik) |
-| `omnigent/` | AI agent gateway (server + PostgreSQL, OIDC via Authentik) |
 | `firecrawl/` | Web scraping API (api + Playwright + Redis + RabbitMQ + Postgres + SearXNG) |
 | `branding.nix` | Shared Catppuccin theme + imgproxy assets server (logos, backgrounds, favicon, CSS) |
 | `branding-assets/` | Source images and favicon served via imgproxy (`assets.wagou.fr`) |
@@ -350,7 +348,7 @@ One dir per service — `<name>/default.nix` (+ `<name>/secrets.yaml` if it need
 Secrets are encrypted with age and committed to Git, decrypted at NixOS activation time using the machine's SSH host key. Two locations:
 
 - **Shared** (`hosts/nixos/wagoulab/common/secrets.yaml`, declared in `common/services/secrets.nix`): `cloudflare-dns-token`, `wagou-password-hash`, `root-password-hash`, `rbw-master-password`
-- **Per service** (`common/services/<name>/secrets.yaml`, declared in `<name>/default.nix` with `sopsFile = ./secrets.yaml`): everything else — each service owns its keys (e.g. `vaultwarden-admin-token`, `immich-*`, `authentik-*`, `seafile-*`, `omnigent-*`, `penpot-*`, `stalwart-*`)
+- **Per service** (`common/services/<name>/secrets.yaml`, declared in `<name>/default.nix` with `sopsFile = ./secrets.yaml`): everything else — each service owns its keys (e.g. `vaultwarden-admin-token`, `immich-*`, `authentik-*`, `seafile-*`, `penpot-*`, `stalwart-*`)
 
 `.sops.yaml` has three rules: `common/secrets.yaml`, `clone/secrets.yaml`, and `common/services/*/secrets.yaml` (all readable by admin + wagou-prime + wagou-clone + wagou-mac keys).
 
@@ -388,9 +386,6 @@ Secrets are encrypted with age and committed to Git, decrypted at NixOS activati
 | `onlyoffice-jwt-secret` | `onlyoffice/` | Via sops template |
 | `penpot-*` | `penpot/` | DB password + secrets via templates |
 | `stalwart-*` | `stalwart/` | Admin credentials + secrets via templates |
-| `omnigent-postgres-password` | `omnigent/` | Via `omnigent-postgres.env` + `DATABASE_URL` in `omnigent.env` |
-| `omnigent-cookie-secret` | `omnigent/` | Via `omnigent.env` |
-| `omnigent-oidc-client-secret` | `omnigent/` | OIDC client secret (Authentik SSO), via `omnigent.env` |
 
 ### Encryption keys
 
@@ -628,7 +623,7 @@ in
 }
 ```
 
-The helper sets the `proxy` network, `noNewPrivileges`, and the Traefik labels (`Host()` rule, `websecure`, `secure-headers@file`). For Postgres/Valkey sidecars use `ws.mkPostgres` / `ws.mkValkey` (see `immich/` or `omnigent/`). Variants (`exposeViaTraefik = false`, `networks = [ "host" ]`, `devices`, `healthCmd`, …) are documented in `lib/web-service.nix`.
+The helper sets the `proxy` network, `noNewPrivileges`, and the Traefik labels (`Host()` rule, `websecure`, `secure-headers@file`). For Postgres/Valkey sidecars use `ws.mkPostgres` / `ws.mkValkey` (see `immich/`). Variants (`exposeViaTraefik = false`, `networks = [ "host" ]`, `devices`, `healthCmd`, …) are documented in `lib/web-service.nix`.
 
 ### Step 2 — Import it
 

@@ -52,7 +52,6 @@ CI (`.github/workflows/check.yml`): lint + build darwin (macos-15) + build NixOS
 - Seafile: never create the conf dir yourself — its absence is the first-init signal.
 - Mosquitto runs as a native service, not a container, so secrets never land in the Nix store.
 - `variables.nix` wiring contracts: `serviceTunnelSubdomains` → tunnel ingress + AdGuard rewrite + manual Cloudflare CNAME; `appTunnelSubdomains` → additionally forwarded to Dokploy; `dnsOnlySubdomains` → AdGuard rewrite only + router port forwarding.
-- Omnigent sets `dns = [ host.serverIP ]` so the server-side OIDC JWKS fetch reaches Authentik directly instead of looping through the Cloudflare tunnel.
 - Journald is capped (`SystemMaxUse=500M`, `RuntimeMaxUse=128M`) and zram swap enabled because the Nov 2026 incident showed journald holding 2.2 GB RAM (+4.1 GB disk) on a box with zero stock swap.
 - alan-mac: work MDM reinstalls apps as root, so the ownership fixup runs before the Homebrew step, as root, and must never fail the switch.
 - darwin: `nix.enable = false` — the daemon is owned by the external Nix installer, not nix-darwin.

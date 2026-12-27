@@ -54,7 +54,6 @@ All services run as Podman containers managed by quadlet-nix. They communicate o
 | **OnlyOffice** | Document server (Seafile integration) | internal | 80 |
 | **Penpot** | Design & prototyping | `https://pantone.wagou.fr` | 9001 |
 | **Stalwart Mail** | Email server (LDAP auth via Authentik) | `https://mailbox.wagou.fr` | 8080 |
-| **OmniGent** | AI agent gateway (OIDC via Authentik) | `https://ai.wagou.fr` | 8000 |
 | **Firecrawl** | Web scraping API (self-hosted, + SearXNG for search) | `https://crawl.wagou.fr` | 3002 |
 | **Satisfactory** | Pelican-managed game server (direct UDP/TCP, DNS-only subdomain) | `satisfactory.wagou.fr` | 7777, 8888 |
 
@@ -281,7 +280,7 @@ Services live in `common/services/<name>/` — one dir per service with `default
      systemd.tmpfiles.rules = svc.tmpfilesRules;
    }
    ```
-   The helper sets the `proxy` network, `noNewPrivileges`, and the Traefik labels (`Host()` rule, `websecure`, `secure-headers@file`). For DB/cache sidecars use `ws.mkPostgres` / `ws.mkValkey` (see `immich/` or `omnigent/`).
+   The helper sets the `proxy` network, `noNewPrivileges`, and the Traefik labels (`Host()` rule, `websecure`, `secure-headers@file`). For DB/cache sidecars use `ws.mkPostgres` / `ws.mkValkey` (see `immich/`).
 2. **Import** `./<newservice>` in `common/services/default.nix`
 3. **Add subdomain** to `serviceTunnelSubdomains` in **both** `prime/variables.nix` and `clone/variables.nix`. This automatically wires up:
    - DNS rewrite in AdGuard Home (local HTTPS bypass)

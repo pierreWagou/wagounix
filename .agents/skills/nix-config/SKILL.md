@@ -146,7 +146,7 @@ rec {
   adminEmail = "pierre.romon@gmail.com"; # NixOS only
   cloudflareAccountId = "...";          # NixOS only
   cloudflareTunnelId = "...";           # NixOS only (per machine: prime vs clone tunnel)
-  serviceTunnelSubdomains = [ "vault" "pixel" "dash" "guard" "home" "tape" "dev" "apps" "relay" "cabas" "auth" "disk" "assets" "mailbox" "ai" "docs" "pantone" ]; # NixOS only — services managed by Podman/quadlet-nix (mirrored in prime/ and clone/variables.nix)
+  serviceTunnelSubdomains = [ "vault" "pixel" "dash" "guard" "home" "tape" "dev" "apps" "relay" "cabas" "auth" "disk" "assets" "mailbox" "docs" "pantone" ]; # NixOS only — services managed by Podman/quadlet-nix (mirrored in prime/ and clone/variables.nix)
   appTunnelSubdomains = [ "creneau" "creneau-preview" ]; # NixOS only — apps managed by Dokploy
   dnsOnlySubdomains = [ "satisfactory" "mail" ]; # NixOS only — AdGuard rewrite only, no Traefik/tunnel (raw TCP/UDP)
   valkeyImage = "docker.io/valkey/valkey:9.1.0"; # NixOS only (shared by immich, authentik, seafile Redis)

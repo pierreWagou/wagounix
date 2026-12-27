@@ -87,10 +87,6 @@ let
             path = "/var/lib/kitchenowl";
           }
           {
-            id = "omnigent";
-            path = "/var/lib/omnigent";
-          }
-          {
             id = "authentik";
             path = "/var/lib/authentik";
           }
@@ -123,6 +119,10 @@ let
           {
             id = "wagou-prime";
             path = "/var/lib";
+          }
+          {
+            id = "omnigent";
+            path = "/var/lib/omnigent";
           }
         ];
     }
@@ -193,7 +193,6 @@ let
     case "$svc" in
       authentik) dump_pg authentik-postgres /var/lib/authentik/.zerobyte-dump/authentik.dump ;;
       immich) dump_pg immich-postgres /var/lib/immich/.zerobyte-dump/immich.dump ;;
-      omnigent) dump_pg omnigent-postgres /var/lib/omnigent/.zerobyte-dump/omnigent.dump ;;
       penpot) dump_pg penpot-postgres /var/lib/penpot/.zerobyte-dump/penpot.dump ;;
       zulip) dump_pg zulip-postgres /var/lib/zulip/.zerobyte-dump/zulip.dump ;;
       seafile) dump_mariadb /var/lib/seafile/.zerobyte-dump/seafile.sql ;;
@@ -212,7 +211,6 @@ let
         dump_pg authentik-postgres "$CENTRAL/authentik.dump"
         dump_pg immich-postgres "$CENTRAL/immich.dump"
         dump_pg firecrawl-postgres "$CENTRAL/firecrawl.dump"
-        dump_pg omnigent-postgres "$CENTRAL/omnigent.dump"
         dump_pg penpot-postgres "$CENTRAL/penpot.dump"
         dump_pg zulip-postgres "$CENTRAL/zulip.dump"
         dump_dokploy "$CENTRAL/dokploy.dump"
@@ -236,7 +234,7 @@ let
   cleanupScript = pkgs.writeShellScript "zerobyte-cleanup" ''
     set -euo pipefail
     case "''${1:-}" in
-      authentik|immich|seafile|seadoc|penpot|zulip|home-assistant|vaultwarden|kitchenowl|omnigent|creneau)
+      authentik|immich|seafile|seadoc|penpot|zulip|home-assistant|vaultwarden|kitchenowl|creneau)
         rm -rf "/var/lib/$1/.zerobyte-dump"
         ;;
       all)
@@ -252,7 +250,6 @@ let
   dumpServices = [
     "authentik"
     "immich"
-    "omnigent"
     "penpot"
     "zulip"
     "seafile"
