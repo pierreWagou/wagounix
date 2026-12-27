@@ -13,6 +13,14 @@ unsafe = true
 default = "dark"
 displayToggle = false
 
+# Self-host FlexSearch/Mermaid (vendored in assets/js) so builds never fetch
+# them from the jsDelivr CDN at build time (a 403 there failed a CI run).
+[params.search.flexsearch]
+js = "js/flexsearch.bundle.min.js"
+
+[params.mermaid]
+js = "js/mermaid.min.js"
+
 [params.navbar]
 displayTitle = true
 width = "full"
