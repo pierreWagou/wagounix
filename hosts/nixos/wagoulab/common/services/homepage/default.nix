@@ -249,7 +249,7 @@ let
         }
         {
           "Zerobyte" = {
-            icon = "mdi-backup-restore";
+            icon = "sh-zerobyte.svg";
             href = "https://backup.${host.domain}";
             description = "Backup control plane";
             siteMonitor = "http://zerobyte:4096";
