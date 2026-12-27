@@ -1,6 +1,9 @@
 ---
 title: "Flake, hosts & Darwin"
 weight: 20
+menu:
+  main:
+    weight: 20
 aliases: ["/nix-config.html"]
 ---
 

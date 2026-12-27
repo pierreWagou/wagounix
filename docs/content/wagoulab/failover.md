@@ -1,6 +1,10 @@
 ---
 title: "Failover"
 weight: 30
+menu:
+  main:
+    parent: wagoulab
+    weight: 30
 aliases: ["/wagoulab/failover.html"]
 ---
 

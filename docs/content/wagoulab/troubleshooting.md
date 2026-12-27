@@ -1,10 +1,14 @@
 ---
 title: "Troubleshooting"
 weight: 80
+menu:
+  main:
+    parent: wagoulab
+    weight: 80
 aliases: ["/wagoulab/troubleshooting.html"]
 ---
 
-> Canonical troubleshooting lives in this section. `docs/content/wagoulab/index.md` links here — do not duplicate steps there.
+> Canonical troubleshooting lives in this section. `docs/content/wagoulab/_index.md` links here — do not duplicate steps there.
 
 ## Seafile branding/config not applied
 

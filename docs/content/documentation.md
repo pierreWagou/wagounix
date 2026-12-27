@@ -1,6 +1,9 @@
 ---
 title: "About this documentation"
 weight: 40
+menu:
+  main:
+    weight: 40
 aliases: ["/documentation.html"]
 ---
 
@@ -34,8 +37,12 @@ except:
    update [Services](wagoulab/services.md) (checklist in
    [Adding services & apps](wagoulab/adding-services.md)). Changing subdomains/IPs:
    update [Topology](wagoulab/topology.md) in the same commit.
-4. **Build must stay green:** `hugo -s docs --gc --minify` runs in CI
-   on every PR touching docs or `.mise.toml`.
+4. **Build must stay green:** `hugo -s docs --gc --minify` plus an offline
+   lychee link check over the built site run in CI on every PR touching
+   docs or `.mise.toml`. Page frontmatter carries title/weight/menu
+   (weights use gaps of 10 so insertions don't force renumbering); navbar
+   entries come from page frontmatter, not `hugo.toml`. Last-updated
+   stamps come from git history (`enableGitInfo`).
 
 ## Build & preview
 

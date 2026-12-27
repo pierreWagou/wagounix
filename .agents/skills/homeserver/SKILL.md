@@ -122,7 +122,7 @@ Canonical doc: [adding-services.md](../../../docs/content/wagoulab/adding-servic
 
 ## SSH access
 
-Canonical client config (both hosts): [docs/content/wagoulab/index.md](../../../docs/content/wagoulab/index.md) → "SSH access". SSH is key-only, no passwords/root. Do not duplicate the snippet here.
+Canonical client config (both hosts): [docs/content/wagoulab/_index.md](../../../docs/content/wagoulab/_index.md) → "SSH access". SSH is key-only, no passwords/root. Do not duplicate the snippet here.
 
 ## Troubleshooting
 

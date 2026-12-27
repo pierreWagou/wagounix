@@ -1,6 +1,10 @@
 ---
 title: "Secrets"
 weight: 50
+menu:
+  main:
+    parent: wagoulab
+    weight: 50
 aliases: ["/wagoulab/secrets.html"]
 ---
 

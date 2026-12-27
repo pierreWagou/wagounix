@@ -1,6 +1,10 @@
 ---
 title: "Network & AdGuard Home"
 weight: 60
+menu:
+  main:
+    parent: wagoulab
+    weight: 60
 aliases: ["/wagoulab/network.html"]
 ---
 

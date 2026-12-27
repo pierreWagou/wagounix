@@ -1,6 +1,10 @@
 ---
 title: "Backup — Zerobyte + Restic"
 weight: 40
+menu:
+  main:
+    parent: wagoulab
+    weight: 40
 aliases: ["/wagoulab/backup.html"]
 ---
 

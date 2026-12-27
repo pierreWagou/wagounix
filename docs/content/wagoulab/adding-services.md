@@ -1,6 +1,10 @@
 ---
 title: "Adding services & apps"
 weight: 70
+menu:
+  main:
+    parent: wagoulab
+    weight: 70
 aliases: ["/wagoulab/adding-services.html"]
 ---
 

@@ -1,6 +1,10 @@
 ---
 title: "Wagoulab"
 weight: 10
+menu:
+  main:
+    identifier: wagoulab
+    weight: 10
 aliases: ["/wagoulab/index.html"]
 ---
 
@@ -36,39 +40,7 @@ Most NixOS services run as Podman containers managed by quadlet-nix on a shared 
 
 ## Services
 
-| Service | Purpose | Remote URL | Container port |
-|---|---|---|---|
-| **Vaultwarden** | Password manager (Bitwarden-compatible) | `https://vault.wagou.fr` | 80 |
-| **Seafile** | File sync & sharing (SeaDoc + OIDC SSO) | `https://disk.wagou.fr` | 80 |
-| **Immich** | Photo management (Google Photos replacement) | `https://pixel.wagou.fr` | 2283 |
-| **Homepage** | Dashboard (Catppuccin Mocha theme) | `https://dash.wagou.fr` | 3000 |
-| **Home Assistant** | Home automation | `https://home.wagou.fr` | 8123 |
-| **Jellyfin** | Media server (hardware transcoding) | `https://tape.wagou.fr` | 8096 |
-| **Traefik** | Reverse proxy + HTTPS termination | - | 80, 443 |
-| **AdGuard Home** | DNS server + ad blocker | `https://guard.wagou.fr` | 5353 (→ host:53), 3000 |
-| **Cloudflare Tunnel** | Secure remote access (web services) | - | Outbound only |
-| **Tailscale** | VPN + subnet router (SSH, LAN access) | - | Native NixOS service |
-| **Fail2ban** | Brute force protection | - | - |
-| **ttyd** | Web-based terminal (remote dev access) | `https://dev.wagou.fr` | 7681 (native service) |
-| **rbw** | Bitwarden CLI (custom pinentry for zero-touch unlock) | - | - |
-| **Creneau** | Appointment scheduling (Dokploy-managed app, see below) | `https://creneau.wagou.fr` | 3000 |
-| **Creneau (preview)** | Dokploy preview environment (seeded fake data) | `https://creneau-preview.wagou.fr` | 3000 |
-| **Webhook** | GitHub webhook receiver | `https://relay.wagou.fr` | 9000 (native systemd service) |
-| **Zerobyte** | Backup control plane (Restic; daily + hourly DB dumps) | `https://backup.wagou.fr` | 4096 |
-| **Renovate** | Dependency update bot | - | Podman oneshot (timer + webhook trigger) |
-| **KitchenOwl** | Recipes & grocery lists | `https://cabas.wagou.fr` | 8080 |
-| **Authentik** | Identity provider / SSO (OIDC) | `https://auth.wagou.fr` | 9000 |
-| **imgproxy** | Branding assets (logos, backgrounds, favicon) | `https://assets.wagou.fr` | 8080 |
-| **Dokploy** | PaaS for user-built apps (Docker Swarm) | `https://apps.wagou.fr` | 3001, 9080 |
-| **OnlyOffice** | Document server (Seafile integration) | `https://docs.wagou.fr` | 80 |
-| **Penpot** | Design & prototyping | `https://pantone.wagou.fr` | 8080 |
-| **Stalwart Mail** | Email server (LDAP auth via Authentik) | `https://mailbox.wagou.fr`, `mail.wagou.fr` (DNS-only) | 8080; mail 25/465/587/143/993/4190 direct |
-| **Firecrawl** | Web scraping API (self-hosted, + SearXNG for search) | `https://crawl.wagou.fr` | 3002 |
-| **Zulip** | Team chat | `https://channel.wagou.fr` | 80 |
-| **Jitsi** | Video meetings | `https://nightcall.wagou.fr` | 8000; UDP 10000 direct |
-| **Mosquitto** | MQTT broker for Home Assistant (native service, not a container) | internal | 1883 |
-| **Pelican** | Game-server panel + Wings API | `https://play.wagou.fr`, `https://node.wagou.fr` | 80, 8080; SFTP 2022 direct |
-| **Satisfactory** | Pelican-managed game server (direct UDP/TCP, DNS-only subdomain) | `satisfactory.wagou.fr` (`mc.wagou.fr` for Minecraft allocations) | 7777, 8888 (MC 25565) |
+Canonical inventory (purpose, remote URL, and container port for every service, plus module and routing tables): [Services](services.md). That page is the single services table — update it there when services change; do not re-add a copy here.
 
 ## Hardware
 

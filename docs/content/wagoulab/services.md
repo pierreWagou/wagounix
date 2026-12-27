@@ -1,6 +1,10 @@
 ---
 title: "Services"
 weight: 20
+menu:
+  main:
+    parent: wagoulab
+    weight: 20
 aliases: ["/wagoulab/services.html"]
 ---
 
