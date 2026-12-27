@@ -248,6 +248,14 @@ let
           };
         }
         {
+          "Zerobyte" = {
+            icon = "mdi-backup-restore";
+            href = "https://backup.${host.domain}";
+            description = "Backup control plane";
+            siteMonitor = "http://zerobyte:4096";
+          };
+        }
+        {
           # No siteMonitor: binds the host LAN IP, unreachable via container loopback; failed polls spam the journal.
           "ttyd" = {
             icon = "terminal.svg";
