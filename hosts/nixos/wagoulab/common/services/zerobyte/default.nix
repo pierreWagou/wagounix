@@ -39,29 +39,16 @@ let
           };
         }
       ];
-      # One hourly volume rooted at /var/lib: dumps (staged nested at
-      # /var/lib/backup-staging) and service files land in a single consistent
-      # snapshot; live DB dirs/caches are excluded per-job in Zerobyte.
-      # pelican/stalwart-v1 stay separate for their nightly stopped jobs.
+      # One volume per service (standard Zerobyte layout). Each DB dump is
+      # copied into its service dir (.zerobyte-dump/) by the pre-backup hook,
+      # so each job's snapshot pairs dump + files consistently. db-dumps is
+      # the central dir for stateless dumps (firecrawl, dokploy). pelican and
+      # stalwart-v1 stay for their nightly stopped jobs.
       volumes =
         map (v: volume v.id v.path) [
           {
-            id = "wagou-prime";
-            path = "/var/lib";
-          }
-          {
-            id = "pelican";
-            path = "/var/lib/pelican";
-          }
-          {
-            id = "stalwart-v1";
-            path = "/var/lib/stalwart-v1";
-          }
-        ]
-        ++ map (v: (volume v.id v.path) // { delete = true; }) [
-          {
             id = "db-dumps";
-            path = "/var/backup/staging";
+            path = "/var/lib/zerobyte-db-dumps";
           }
           {
             id = "immich";
@@ -76,8 +63,8 @@ let
             path = "/var/lib/seadoc";
           }
           {
-            id = "penpot-assets";
-            path = "/var/lib/penpot/assets";
+            id = "penpot";
+            path = "/var/lib/penpot";
           }
           {
             id = "zulip";
@@ -104,16 +91,16 @@ let
             path = "/var/lib/omnigent";
           }
           {
+            id = "authentik";
+            path = "/var/lib/authentik";
+          }
+          {
             id = "jellyfin";
             path = "/var/lib/jellyfin";
           }
           {
             id = "onlyoffice";
             path = "/var/lib/onlyoffice";
-          }
-          {
-            id = "authentik";
-            path = "/var/lib/authentik";
           }
           {
             id = "mosquitto";
@@ -123,61 +110,28 @@ let
             id = "creneau";
             path = "/var/lib/creneau";
           }
+          {
+            id = "pelican";
+            path = "/var/lib/pelican";
+          }
+          {
+            id = "stalwart-v1";
+            path = "/var/lib/stalwart-v1";
+          }
+        ]
+        ++ map (v: (volume v.id v.path) // { delete = true; }) [
+          {
+            id = "wagou-prime";
+            path = "/var/lib";
+          }
         ];
     }
   );
 
-  # Excludes for the monolithic /var/lib hourly volume, passed to restic via
-  # --exclude-file (see WEBHOOK_ALLOWED_ORIGINS note in the job config).
-  # Absolute container paths; grouped as: container/docker storage, Zerobyte
-  # itself, live DB dirs + sqlite files (covered by dumps in backup-staging),
-  # rebuildable caches/queues, nightly-only trees (stalwart-v1, pelican volumes).
-  excludesFile = pkgs.writeText "zerobyte-excludes.txt" (
-    builtins.concatStringsSep "\n" [
-      "/var/lib/containers/**"
-      "/var/lib/docker/**"
-      "/var/lib/zerobyte/**"
-      "/var/lib/immich-ml-cache/**"
-      "/var/lib/authentik-postgres/**"
-      "/var/lib/immich-postgres/**"
-      "/var/lib/firecrawl-postgres/**"
-      "/var/lib/omnigent-postgres/**"
-      "/var/lib/zulip-postgres/**"
-      "/var/lib/seafile-mysql/**"
-      "/var/lib/penpot/postgres/**"
-      "/var/lib/stalwart-v1/**"
-      "/var/lib/pelican/volumes/**"
-      "/var/lib/stalwart-logs/**"
-      "/var/lib/jitsi-storage-jibri/**"
-      "/var/lib/immich-redis/**"
-      "/var/lib/seafile-redis/**"
-      "/var/lib/penpot-valkey/**"
-      "/var/lib/zulip-redis/**"
-      "/var/lib/zulip-rabbitmq/**"
-      "/var/lib/zulip-memcached/**"
-      "/var/lib/firecrawl-redis/**"
-      "/var/lib/firecrawl-rabbitmq/**"
-      "/var/lib/authentik-redis/**"
-      "/var/lib/vaultwarden/db.sqlite3"
-      "/var/lib/vaultwarden/db.sqlite3-wal"
-      "/var/lib/vaultwarden/db.sqlite3-shm"
-      "/var/lib/kitchenowl/database.db"
-      "/var/lib/home-assistant/home-assistant_v2.db"
-      "/var/lib/home-assistant/home-assistant_v2.db-wal"
-      "/var/lib/home-assistant/home-assistant_v2.db-shm"
-      "/var/lib/home-assistant/zigbee.db"
-      "/var/lib/home-assistant/zigbee.db-wal"
-      "/var/lib/home-assistant/zigbee.db-shm"
-      "/var/lib/creneau/creneau.db"
-      "/var/lib/creneau/creneau.db-wal"
-      "/var/lib/creneau/creneau.db-shm"
-    ]
-    + "\n"
-  );
-
-  # Pre-backup hook: dump every database into the staging dir shared with the
-  # Zerobyte container. Any failure exits non-zero, the webhook answers error,
-  # and Zerobyte aborts the job before Restic runs (no half-consistent snapshot).
+  # Pre-backup hook: dump every database into the central dumps dir and copy
+  # each dump into its service's .zerobyte-dump/ dir (so that service's job
+  # snapshot pairs dump + files). Any failure exits non-zero, the webhook
+  # answers error, and Zerobyte aborts the job before Restic runs.
   dumpScript = pkgs.writeShellScript "zerobyte-dump" ''
     set -euo pipefail
     export PATH="/run/current-system/sw/bin:$PATH"
@@ -186,61 +140,77 @@ let
     # never silently skip the dumps.
     expected="$(grep '^ZEROBYTE_HOOK_SECRET=' /run/secrets/rendered/webhook.env | cut -d= -f2-)"
     [ -n "''${1:-}" ] && [ "$1" = "$expected" ] || { echo "hook secret mismatch" >&2; exit 1; }
-    STAGING=/var/backup/staging/dumps
-    rm -rf "$STAGING"
-    mkdir -p "$STAGING"
-    chmod 700 "$STAGING"
+    CENTRAL=/var/lib/zerobyte-db-dumps
+    rm -rf "$CENTRAL"
+    mkdir -p "$CENTRAL"
+    chmod 700 "$CENTRAL"
+
+    place() {
+      file="$1"
+      svc="$2"
+      [ -n "$svc" ] || return 0
+      mkdir -p "$svc/.zerobyte-dump"
+      chmod 700 "$svc/.zerobyte-dump"
+      cp "$CENTRAL/$file" "$svc/.zerobyte-dump/$file"
+    }
 
     dump_pg() {
       name="$1"
       ctr="$2"
+      svc="$3"
       echo "pg_dump $name ($ctr)"
       podman exec "$ctr" sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
-        > "$STAGING/$name.dump.partial"
-      mv "$STAGING/$name.dump.partial" "$STAGING/$name.dump"
+        > "$CENTRAL/$name.dump.partial"
+      mv "$CENTRAL/$name.dump.partial" "$CENTRAL/$name.dump"
+      place "$name.dump" "$svc"
     }
 
-    dump_pg authentik authentik-postgres
-    dump_pg immich immich-postgres
-    dump_pg firecrawl firecrawl-postgres
-    dump_pg omnigent omnigent-postgres
-    dump_pg penpot penpot-postgres
-    dump_pg zulip zulip-postgres
+    dump_pg authentik authentik-postgres /var/lib/authentik
+    dump_pg immich immich-postgres /var/lib/immich
+    dump_pg firecrawl firecrawl-postgres ""
+    dump_pg omnigent omnigent-postgres /var/lib/omnigent
+    dump_pg penpot penpot-postgres /var/lib/penpot
+    dump_pg zulip zulip-postgres /var/lib/zulip
 
     echo "pg_dump dokploy (docker)"
     cid="$(docker ps -q -f name=dokploy-postgres | head -n1)"
     [ -n "$cid" ] || { echo "dokploy-postgres container not found" >&2; exit 1; }
     docker exec "$cid" sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
-      > "$STAGING/dokploy.dump.partial"
-    mv "$STAGING/dokploy.dump.partial" "$STAGING/dokploy.dump"
+      > "$CENTRAL/dokploy.dump.partial"
+    mv "$CENTRAL/dokploy.dump.partial" "$CENTRAL/dokploy.dump"
 
     echo "mariadb-dump seafile"
     podman exec seafile-db sh -c 'mariadb-dump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --all-databases --routines --events' \
-      > "$STAGING/seafile.sql.partial"
-    mv "$STAGING/seafile.sql.partial" "$STAGING/seafile.sql"
+      > "$CENTRAL/seafile.sql.partial"
+    mv "$CENTRAL/seafile.sql.partial" "$CENTRAL/seafile.sql"
+    place seafile.sql /var/lib/seafile
+    place seafile.sql /var/lib/seadoc
 
     dump_sqlite() {
       name="$1"
       src="$2"
+      svc="$3"
       [ -f "$src" ] || { echo "missing sqlite source $src" >&2; exit 1; }
       echo "sqlite $name ($src)"
-      ${pkgs.sqlite}/bin/sqlite3 "$src" ".backup $STAGING/$name.sqlite.partial"
-      mv "$STAGING/$name.sqlite.partial" "$STAGING/$name.sqlite"
+      ${pkgs.sqlite}/bin/sqlite3 "$src" ".backup $CENTRAL/$name.sqlite.partial"
+      mv "$CENTRAL/$name.sqlite.partial" "$CENTRAL/$name.sqlite"
+      place "$name.sqlite" "$svc"
     }
 
-    dump_sqlite vaultwarden /var/lib/vaultwarden/db.sqlite3
-    dump_sqlite kitchenowl /var/lib/kitchenowl/database.db
-    dump_sqlite home-assistant /var/lib/home-assistant/home-assistant_v2.db
-    dump_sqlite ha-zigbee /var/lib/home-assistant/zigbee.db
-    dump_sqlite creneau /var/lib/creneau/creneau.db
+    dump_sqlite vaultwarden /var/lib/vaultwarden/db.sqlite3 /var/lib/vaultwarden
+    dump_sqlite kitchenowl /var/lib/kitchenowl/database.db /var/lib/kitchenowl
+    dump_sqlite home-assistant /var/lib/home-assistant/home-assistant_v2.db /var/lib/home-assistant
+    dump_sqlite ha-zigbee /var/lib/home-assistant/zigbee.db /var/lib/home-assistant
+    dump_sqlite creneau /var/lib/creneau/creneau.db /var/lib/creneau
 
     sync
-    du -sh "$STAGING"
+    du -sh "$CENTRAL"
   '';
 
   # Post-backup hook: plaintext dumps must not outlive the run.
   cleanupScript = pkgs.writeShellScript "zerobyte-cleanup" ''
-    rm -rf /var/backup/staging/dumps
+    rm -rf /var/lib/zerobyte-db-dumps/* /var/backup/staging/dumps
+    find /var/lib -maxdepth 2 -name .zerobyte-dump -type d -exec rm -rf {} + 2>/dev/null
     exit 0
   '';
 
@@ -265,16 +235,11 @@ let
     };
     # /var/lib is the backup-source tree (identical host/container paths so
     # snapshot paths match the host); own state stays writable via the
-    # nested mount, plus the DB-dump staging dir.
+    # nested mount. Per-service volumes are provisioned subdirs of it.
     volumes = [
       "/var/lib:/var/lib:ro"
       "/var/lib/zerobyte:/var/lib/zerobyte"
-      "/var/backup/staging:/var/backup/staging"
-      # Same staging dir nested under /var/lib so the wagou-prime volume
-      # snapshot includes the dumps in the same consistent snapshot.
-      "/var/backup/staging:/var/lib/backup-staging"
       "${provisioning}:/config/provisioning.json:ro"
-      "${excludesFile}:/config/excludes.txt:ro"
     ];
     environmentFiles = [ config.sops.templates."zerobyte.env".path ];
     dataDirs = [ "/var/lib/zerobyte" ];
@@ -355,6 +320,6 @@ in
   ];
 
   systemd.tmpfiles.rules = svc.tmpfilesRules ++ [
-    "d /var/backup/staging 0700 root root -"
+    "d /var/lib/zerobyte-db-dumps 0700 root root -"
   ];
 }
