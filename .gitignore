@@ -7,9 +7,6 @@ docs/public/
 docs/resources/
 docs/.hugo_build.lock
 
-# Logs
-mprocs.log
-
 # Direnv
 .dirlocal
 .envrc

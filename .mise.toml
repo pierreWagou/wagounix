@@ -1,10 +1,10 @@
 [tools]
 hugo = "0.163.1"
-dekit = "0.12.1"
+process-compose = "1.130.0"
 
-[tasks.mprocs]
-description = "Run local processes from mprocs.yaml (hugo serve first)"
-run = "dekit mprocs"
+[tasks.dev]
+description = "Run local processes from process-compose.yaml (hugo serve first)"
+run = "process-compose -f process-compose.yaml --theme 'Custom Style'"
 
 [hooks]
 enter = "test -f .git/hooks/pre-commit || nix develop --command true 2>/dev/null"

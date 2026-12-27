@@ -1,7 +1,6 @@
 baseURL = "https://pierrewagou.github.io/wagounix/"
 title = "Wagounix"
 
-theme = "hextra"
 defaultContentLanguage = "en"
 disableKinds = ["taxonomy", "term"]
 enableGitInfo = true
@@ -41,6 +40,8 @@ name = "Pierre Romon"
 # Root README is the homepage: mount it as content/_index.md (single source
 # for the GitHub landing page and the site homepage).
 [module]
+[[module.imports]]
+path = "github.com/imfing/hextra"
 [[module.mounts]]
 source = "content"
 target = "content"

@@ -8,9 +8,9 @@ Declarative Nix flake for macOS (`nix-darwin`) + NixOS. Source of truth: `~/Proj
 - `hosts/common/` — cross-platform (packages, fonts, users)
 - `hosts/darwin/` — macOS platform + per-host dirs `wagou-mac/` / `alan-mac/` (`{default.nix,variables.nix,homebrew.nix,packages.nix}` each; no layer dirs)
 - `hosts/nixos/wagoucorp/{common,prime,clone}/` — server config, `variables.nix` per machine (`prime`/`clone`), shared `common/services/<name>/` (one dir per service: `default.nix` + `secrets.yaml` via `lib/web-service.nix`); reader docs live in the Hugo site under `docs/content/` (`docs/content/wagoucorp/topology.md` is the canonical network topology doc — diagram, DNS/routing flows, ports, manual console/router state — link there, don't duplicate topology in other docs; the root `README.md` is the only README in the repo)
-- `docs/` — Hugo site (GitHub Pages, Hextra theme submodule at `docs/themes/hextra`): `hugo.toml` (mounts root `README.md` as homepage), `content/`, `assets/css/custom.css` (Catppuccin Mocha); build `hugo -s docs --gc --minify`, preview `mise run mprocs` (hugo serve first)
+- `docs/` — Hugo site (GitHub Pages, Hextra theme via Hugo module import pinned in `docs/go.mod`): `hugo.toml` (mounts root `README.md` as homepage), `content/`, `assets/css/custom.css` (Catppuccin Mocha); build `hugo -s docs --gc --minify`, preview `mise run dev` (hugo serve first)
 - `lib/checks.nix`, `lib/devshell.nix` — `nix flake check` + dev shell
-- `.sops.yaml` — age keys + encryption rules; `.mise.toml` — pins standalone dev tools (`hugo` for `docs/`, `dekit`) and auto-enters `nix develop` on `cd` (installs git hooks). Boundary: mise = dev tools, Nix = system configs + sops/hooks/formatting shell
+- `.sops.yaml` — age keys + encryption rules; `.mise.toml` — pins standalone dev tools (`hugo` for `docs/`, `process-compose`) and auto-enters `nix develop` on `cd` (installs git hooks). Boundary: mise = dev tools, Nix = system configs + sops/hooks/formatting shell
 
 Module layering per host: `hosts/common` → platform (`hosts/darwin` or `hosts/nixos`) → host dir. `specialArgs = { inherit inputs; host = import .../variables.nix; }` — host identity comes from `variables.nix`, never hardcode hostnames/IPs. Lists (e.g. `environment.systemPackages`) merge across modules; scalars conflict.
 

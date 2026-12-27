@@ -45,26 +45,27 @@ except:
 
 ## Build & preview
 
-Hugo and dekit are standalone dev tools, so they are pinned in
+Hugo and process-compose are standalone dev tools, so they are pinned in
 `.mise.toml` (`[tools]`) rather than in the Nix devShell — Nix stays for
 system configs, sops/hooks, and formatting. Install once, then build/preview
 (in a mise-activated shell the pinned tools are on `PATH` directly, which is
-how the `mprocs.yaml` process commands invoke them):
+how the `process-compose.yaml` process commands invoke them):
 
 ```bash
-mise install                          # installs tools pinned in .mise.toml (hugo, dekit)
+mise install                          # installs tools pinned in .mise.toml (hugo, process-compose)
 hugo -s docs --gc --minify            # output in docs/public/
-mise run mprocs                       # local preview (mprocs.yaml: hugo serve first)
+mise run dev                          # local preview (process-compose.yaml: hugo serve first)
 ```
 
-Local preview passes `--baseURL http://localhost:1313/` (in `mprocs.yaml`):
+Local preview passes `--baseURL http://localhost:1313/` (in `process-compose.yaml`):
 the production `baseURL` contains the `/wagounix/` project path, so a plain
 `hugo serve -s docs` would 404 at `http://localhost:1313/` and only serve
 under `/wagounix/`. With the flag, the homepage is at
 `http://localhost:1313/`.
 
-Site config is `docs/hugo.toml`; the Hextra theme is vendored as a git
-submodule at `docs/themes/hextra` (pinned to a release tag). Theme is a
+Site config is `docs/hugo.toml`; the Hextra theme is imported as a Hugo
+module (`[[module.imports]]` in `hugo.toml`, pinned in `docs/go.mod`).
+Theme is a
 single fixed **Catppuccin (Mocha)** look — Hextra dark-only
 (`params.theme.default = "dark"`, `displayToggle = false`) with palette
 overrides in `docs/assets/css/custom.css`. The navbar logo and favicon are
@@ -74,6 +75,7 @@ the WagouCorp SVGs mounted directly from
 `docs/layouts/` adopt Hextra's `docs` templates (sidebar + breadcrumbs on
 content pages, sidebar rooted at the whole site) and `hugo.toml` defines
 navbar menus (WagouCorp dropdown + search); the homepage keeps Hextra's
-home layout (no sidebar). To upgrade: bump the submodule tag and the
+home layout (no sidebar). To upgrade: run
+`hugo mod get github.com/imfing/hextra@<tag>` (in `docs/`) and bump the
 `hugo` pin in `.mise.toml` together, recheck the layout overrides against
 the new Hextra docs templates, then rebuild. There is no print output.

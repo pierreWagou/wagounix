@@ -20,12 +20,12 @@
     go
     gws
     mise
-    mprocs
     neovim
     opencode
     openldap
     openssl
     pinentry-curses
+    process-compose
     rbw
     ripgrep
     sheldon
