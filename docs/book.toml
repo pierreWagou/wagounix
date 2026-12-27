@@ -1,0 +1,12 @@
+[book]
+title = "Wagounix documentation"
+authors = ["Pierre Romon"]
+language = "en"
+src = "src"
+
+[output.html]
+git-repository-url = "https://github.com/pierreWagou/wagounix"
+edit-url-template = "https://github.com/pierreWagou/wagounix/edit/main/docs/src/{path}"
+default-theme = "light"
+preferred-dark-theme = "navy"
+additional-js = ["mermaid-init.js"]

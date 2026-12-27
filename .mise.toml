@@ -1,2 +1,5 @@
+[tools]
+mdbook = "0.5.4"
+
 [hooks]
 enter = "test -f .git/hooks/pre-commit || nix develop --command true 2>/dev/null"

@@ -6,21 +6,22 @@ Declarative Nix flake for macOS (`nix-darwin`) + NixOS. Source of truth: `~/Proj
 
 - `flake.nix` — all inputs, `darwinConfigurations` (`wagou-mac`, `alan-mac` / `aarch64-darwin`), `nixosConfigurations` (`wagou-prime`, `wagou-clone` / `x86_64-linux`), `checks`, `devShells`
 - `hosts/common/` — cross-platform (packages, fonts, users)
-- `hosts/darwin/` — macOS platform + `personal/` / `alan-mac/` layers + per-host `<layer>/<host>/{default.nix,variables.nix}`
-- `hosts/nixos/wagoulab/{common,prime,clone}/` — server config, `variables.nix` per machine (`prime`/`clone`), shared `common/services/<name>/` (one dir per service: `default.nix` + `secrets.yaml` via `lib/web-service.nix`); `common/TOPOLOGY.md` is the canonical network topology doc (diagram, DNS/routing flows, ports, manual console/router state) — link there, don't duplicate topology in other docs
+- `hosts/darwin/` — macOS platform + per-host dirs `wagou-mac/` / `alan-mac/` (`{default.nix,variables.nix,homebrew.nix,packages.nix}` each; no layer dirs)
+- `hosts/nixos/wagoulab/{common,prime,clone}/` — server config, `variables.nix` per machine (`prime`/`clone`), shared `common/services/<name>/` (one dir per service: `default.nix` + `secrets.yaml` via `lib/web-service.nix`); reader docs live in the mdBook under `docs/src/` (`docs/src/wagoulab/topology.md` is the canonical network topology doc — diagram, DNS/routing flows, ports, manual console/router state — link there, don't duplicate topology in other docs; old `common/TOPOLOGY.md`/`common/README.md` paths are redirect stubs)
+- `docs/` — mdBook site (GitHub Pages): `book.toml`, `src/SUMMARY.md` nav, `mermaid-init.js`; build/preview with `mise exec -- mdbook build|serve docs`
 - `lib/checks.nix`, `lib/devshell.nix` — `nix flake check` + dev shell
-- `.sops.yaml` — age keys + encryption rules; `.mise.toml` — auto-enters `nix develop` on `cd` (installs git hooks)
+- `.sops.yaml` — age keys + encryption rules; `.mise.toml` — pins standalone dev tools (`mdbook` for `docs/`) and auto-enters `nix develop` on `cd` (installs git hooks). Boundary: mise = dev tools, Nix = system configs + sops/hooks/formatting shell
 
 Module layering per host: `hosts/common` → platform (`hosts/darwin` or `hosts/nixos`) → host dir. `specialArgs = { inherit inputs; host = import .../variables.nix; }` — host identity comes from `variables.nix`, never hardcode hostnames/IPs. Lists (e.g. `environment.systemPackages`) merge across modules; scalars conflict.
 
 ## Skills
 
-Detailed references live in `.agents/skills/`. Load them before non-trivial work:
+Agent entrypoints live in `.agents/skills/` — load them before non-trivial work. Canonical reader documentation lives in the mdBook (`docs/src/`); skills keep agent-critical rules inline and link to book pages instead of duplicating them. Don't re-expand skills with book content.
 
-- `nix-config` — repo structure, module wiring, adding packages/hosts/settings, Nix patterns, dev workflow
-- `homeserver` — `wagoulab` services, secrets, DNS/Traefik/Cloudflare Tunnel, backups/failover, troubleshooting (topology facts: `hosts/nixos/wagoulab/common/TOPOLOGY.md`, canonical)
+- `nix-config` — pointers to `docs/src/nix-config.md` + `docs/src/nix-language.md` (repo structure, module wiring, adding packages/hosts/settings, Nix patterns, dev workflow), plus inline key commands/rules
+- `homeserver` — pointers to `docs/src/wagoulab/` (services, topology, secrets, backups/failover, troubleshooting, adding services), plus inline architecture/rules
 
-`AGENTS.md` is the index; skills are authoritative on their topics. Don't duplicate them here.
+`AGENTS.md` is the index; book pages are canonical for readers, skills for agent rules. Don't duplicate either here.
 
 ## Commands
 
@@ -38,9 +39,9 @@ CI (`.github/workflows/check.yml`): lint + build darwin (macos-15) + build NixOS
 
 ## Conventions
 
-- New packages: cross-platform → `hosts/common/packages.nix`; darwin-only → `hosts/darwin/packages.nix`; layer/host-specific → its `packages.nix`. GUI apps → Homebrew casks in `homebrew.nix`; CLI → nix packages. `onActivation.cleanup = "uninstall"` means removal uninstalls; `mutableTaps = false` means new taps must be flake inputs.
-- New darwin host: `<layer>/<host>/{default.nix,variables.nix}` + `darwinConfigurations` entry in `flake.nix` (see `nix-config` skill).
-- New NixOS service: `common/services/<name>/default.nix` (dir per service, built with `lib/web-service.nix` `mkWebService`/`mkPostgres`/`mkValkey`) + import `./<name>` in `services/default.nix` + subdomain in `serviceTunnelSubdomains` (`prime`/`clone` `variables.nix`). Secrets colocated as `<name>/secrets.yaml` with `sopsFile`. User-built apps go to Dokploy, not NixOS config (see `homeserver` skill).
+- New packages: cross-platform → `hosts/common/packages.nix`; darwin-only → `hosts/darwin/packages.nix`; host-specific → `hosts/darwin/<host>/packages.nix`. GUI apps → Homebrew casks in `homebrew.nix`; CLI → nix packages. `onActivation.cleanup = "uninstall"` means removal uninstalls; `mutableTaps = false` means new taps must be flake inputs.
+- New darwin host: `hosts/darwin/<host>/{default.nix,variables.nix}` (+ `homebrew.nix`/`packages.nix` as needed) + `darwinConfigurations` entry in `flake.nix` (see `nix-config` skill).
+- New NixOS service: `common/services/<name>/default.nix` (dir per service, built with `lib/web-service.nix` `mkWebService`/`mkPostgres`/`mkValkey`) + import `./<name>` in `services/default.nix` + subdomain in `serviceTunnelSubdomains` (`prime`/`clone` `variables.nix`). Secrets colocated as `<name>/secrets.yaml` with `sopsFile`. User-built apps go to Dokploy, not NixOS config (see `docs/src/wagoulab/adding-services.md`).
 - macOS settings: new file in `hosts/darwin/settings/` + import in its `default.nix`.
 - No home-manager — dotfiles are chezmoi-managed elsewhere.
 
@@ -57,13 +58,13 @@ CI (`.github/workflows/check.yml`): lint + build darwin (macos-15) + build NixOS
 - darwin: `nix.enable = false` — the daemon is owned by the external Nix installer, not nix-darwin.
 - Zerobyte backup hooks: per-service staging only (`.zerobyte-dump/` in each service dir). Shared staging races when the daily jobs run in parallel at 03:00; cleanup must stay scoped per service.
 - Zerobyte cleanup hooks need raw `{{ getenv "..." }}` templates, never `builtins.toJSON` (escaped quotes → adnanh Go-template parse error → hooks silently 404; dump hooks unaffected).
-- Zerobyte derives the repo password internally — host `restic` with the sops `ZEROBYTE_REPO_PASSWORD` fails ("wrong password"); manage snapshots via UI/API only. Jobs/schedules live in Zerobyte's DB (API-created), not declarative — recreate from the homeserver skill's Backup Strategy table if lost.
+- Zerobyte derives the repo password internally — host `restic` with the sops `ZEROBYTE_REPO_PASSWORD` fails ("wrong password"); manage snapshots via UI/API only. Jobs/schedules live in Zerobyte's DB (API-created), not declarative — recreate from the Backup Strategy table in `docs/src/wagoulab/backup.md` if lost.
 
 ## Secrets (sops-nix)
 
 - Encrypted `secrets.yaml` at `common/` (shared) and colocated per service (`common/services/<name>/secrets.yaml` with `sopsFile = ./secrets.yaml`); rules in `.sops.yaml` (keys: admin + all machines).
 - Edit with `sops hosts/.../secrets.yaml` inside `nix develop`; shared secrets declared in `common/services/secrets.nix`, per-service secrets in `<name>/default.nix` with `sopsFile = ./secrets.yaml`; use `config.sops.placeholder.*` templates for `KEY=VALUE` env files. Never commit plaintext.
-- See `homeserver` skill for key locations, adding secrets, and recovery.
+- See `docs/src/wagoulab/secrets.md` for key locations, adding secrets, and recovery.
 
 ## Don'ts
 
