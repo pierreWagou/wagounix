@@ -172,7 +172,7 @@ in
       };
 
       zulip-rabbitmq.containerConfig = {
-        image = "docker.io/library/rabbitmq:4.2";
+        image = "docker.io/library/rabbitmq:4.4";
         noNewPrivileges = true;
         networks = [ networks.zulip-internal.ref ];
         volumes = [ "/var/lib/zulip-rabbitmq:/var/lib/rabbitmq" ];
