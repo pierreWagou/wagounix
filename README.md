@@ -31,7 +31,9 @@ for both places:
 - **Online:** <https://pierrewagou.github.io/wagounix/>
 - **Other pages:** `docs/content/` — wagoucorp services, topology, failover,
   backups, secrets, flake/host reference
-- **Preview locally:** `mise run dev` (Hugo serve) or `hugo serve -s docs`
+- **Preview locally:** `mise run dev` (Hugo serve behind Portless at
+  <https://wagounix.localhost>; `PORTLESS=0 mise run dev` falls back to
+  `http://localhost:1313/`) or `hugo serve -s docs`
 
 Agent instructions stay in
 [`AGENTS.md`](https://github.com/pierreWagou/wagounix/blob/main/AGENTS.md) and

@@ -2,4 +2,4 @@ version: "0.5"
 
 processes:
   hugo:
-    command: hugo serve -s docs --baseURL http://localhost:1313/ --disableFastRender
+    command: portless run --name wagounix sh -c 'exec hugo serve -s docs --port "${PORT:-1313}" --baseURL "${PORTLESS_URL:-http://localhost:1313/}" --disableFastRender'

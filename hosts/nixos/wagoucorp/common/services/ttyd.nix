@@ -47,18 +47,14 @@ in
         "--client-option fontFamily='JetBrainsMono Nerd Font Mono,monospace'"
         "--client-option fontSize=14"
         "--client-option theme='${catppuccinMocha}'"
-        "${pkgs.tmux}/bin/tmux new-session -A -s main"
+        "${pkgs.zsh}/bin/zsh"
       ];
       Restart = "on-failure";
       RestartSec = 5;
     };
     path = with pkgs; [
       zsh
-      tmux
-      tmuxinator
       neovim
-      sesh
-      television
       git
       fzf
       zoxide

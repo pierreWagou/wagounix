@@ -36,7 +36,6 @@
     stalwart-cli
     starship
     swaks
-    television
     unzip
     wget
     zip

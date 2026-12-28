@@ -86,7 +86,7 @@ One dir per service — `<name>/default.nix` (+ `<name>/secrets.yaml` if it need
 | `jellyfin/` | Media server container with Intel hardware transcoding |
 | `fail2ban.nix` | Brute force protection |
 | `firewall.nix` | Firewall rules (ports 22, 53, 80, 443) |
-| `ttyd.nix` | Web terminal for remote dev access (Catppuccin theme, Nerd Font, native systemd service) |
+| `ttyd.nix` | Web terminal for remote dev access (Catppuccin theme, Nerd Font, plain zsh, native systemd service) |
 | `rbw.nix` | Custom pinentry script for rbw (reads master password from sops secret) |
 | `pelican/` | Pelican panel + Wings (subdomains `play`/`node`); hosts the Satisfactory/Minecraft game servers (game traffic direct, DNS-only `satisfactory`/`mc`, Wings SFTP 2022) |
 | `zulip/` | Zulip chat (subdomain `channel`; server + PostgreSQL + Redis/RabbitMQ/memcached) |

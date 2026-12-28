@@ -45,23 +45,26 @@ except:
 
 ## Build & preview
 
-Hugo and process-compose are standalone dev tools, so they are pinned in
-`.mise.toml` (`[tools]`) rather than in the Nix devShell — Nix stays for
-system configs, sops/hooks, and formatting. Install once, then build/preview
-(in a mise-activated shell the pinned tools are on `PATH` directly, which is
-how the `process-compose.yaml` process commands invoke them):
+Hugo, process-compose, and Portless are standalone dev tools, so they are
+pinned in `.mise.toml` (`[tools]`, with Node 24 for Portless) rather than in
+the Nix devShell — Nix stays for system configs, sops/hooks, and formatting.
+Install once, then build/preview (in a mise-activated shell the pinned tools
+are on `PATH` directly, which is how the `process-compose.yaml` process
+commands invoke them):
 
 ```bash
-mise install                          # installs tools pinned in .mise.toml (hugo, process-compose)
+mise install                          # installs tools pinned in .mise.toml (hugo, process-compose, portless)
 hugo -s docs --gc --minify            # output in docs/public/
 mise run dev                          # local preview (process-compose.yaml: hugo serve first)
 ```
 
-Local preview passes `--baseURL http://localhost:1313/` (in `process-compose.yaml`):
-the production `baseURL` contains the `/wagounix/` project path, so a plain
-`hugo serve -s docs` would 404 at `http://localhost:1313/` and only serve
-under `/wagounix/`. With the flag, the homepage is at
-`http://localhost:1313/`.
+Local preview runs behind Portless at `https://wagounix.localhost` (start
+the proxy once with `portless proxy start`): the `hugo` process in
+`process-compose.yaml` passes the Portless-injected `PORT`/`PORTLESS_URL`
+as `--port`/`--baseURL`, because the production `baseURL` contains the
+`/wagounix/` project path and a plain `hugo serve -s docs` would only serve
+under `/wagounix/`. `PORTLESS=0 mise run dev` bypasses the proxy and falls
+back to direct `http://localhost:1313/`.
 
 Site config is `docs/hugo.toml`; the Hextra theme is imported as a Hugo
 module (`[[module.imports]]` in `hugo.toml`, pinned in `docs/go.mod`).

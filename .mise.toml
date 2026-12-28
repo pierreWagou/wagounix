@@ -1,6 +1,14 @@
 [tools]
 hugo = "0.163.1"
+node = "24.24.0"
+portless = "0.16.0"
 process-compose = "1.130.0"
+
+[env]
+# Own process-compose API coordinates so wagounix PC can run alongside
+# atelier's (8080+worktree slot): distinct port + unix socket.
+PC_PORT_NUM = "8081"
+PC_SOCKET_PATH = "/tmp/process-compose-wagounix.sock"
 
 [tasks.dev]
 description = "Run local processes from process-compose.yaml (hugo serve first)"
