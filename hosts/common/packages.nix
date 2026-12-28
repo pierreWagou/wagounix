@@ -20,6 +20,7 @@
     go
     gws
     mise
+    mprocs
     neovim
     opencode
     openldap
