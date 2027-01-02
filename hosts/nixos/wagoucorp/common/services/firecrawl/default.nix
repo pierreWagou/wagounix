@@ -12,7 +12,7 @@ let
   # The old digest pin existed because firecrawl-mcp used to send cloud-only
   # /v2/search fields that 2.11 rejected; mcp >= 3.44 strips them via its
   # self-hosted fallback, so plain tags are safe again.
-  firecrawlImage = "ghcr.io/firecrawl/firecrawl:2.11.209";
+  firecrawlImage = "ghcr.io/firecrawl/firecrawl:2.11.1003";
   api = ws.mkWebService {
     name = "firecrawl-api";
     subdomain = "crawl";
@@ -128,7 +128,7 @@ let
   # Upstream publishes no version tags; Renovate tracks latest by digest.
   pg = ws.mkPostgres {
     name = "firecrawl-postgres";
-    image = "ghcr.io/firecrawl/nuq-postgres:latest@sha256:c2e33ff3b8d462800132cb4d9d00ea0069fb046784a85b471293931386b35fc5";
+    image = "ghcr.io/firecrawl/nuq-postgres:latest@sha256:0ffb5652a94d54149a4bb2b1947b54b46aa5ec392f6516169df970a7fd65ff88";
     db = "postgres";
     user = "firecrawl";
     passwordEnvFile = config.sops.templates."firecrawl-postgres.env".path;
